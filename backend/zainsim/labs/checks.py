@@ -69,9 +69,9 @@ def _(net, c):
 
 @kind("vlan")
 def _(net, c):
-    v = net.devices[c["device"]].vlans.get(c["id"])
+    v = net.devices[c["device"]].vlans.get(c["vid"])
     ok = v is not None and not v.shutdown and (c.get("name") is None or v.name.lower() == c["name"].lower())
-    return ok, f"{c['device']} VLAN {c['id']}: {v.name if v else 'missing'}"
+    return ok, f"{c['device']} VLAN {c["vid"]}: {v.name if v else 'missing'}"
 
 
 @kind("route")
@@ -171,25 +171,25 @@ def _(net, c):
 @kind("etherchannel")
 def _(net, c):
     d = net.devices[c["device"]]
-    po = d.interfaces.get(f"Port-channel{c['group']}")
+    po = d.interfaces.get(f"Port-channel{c['num']}")
     ms = net.members(d, po) if po else []
     bundled = sum(m.bundle == "P" for m in ms)
     proto = {"active": "lacp", "passive": "lacp", "desirable": "pagp", "auto": "pagp", "on": "on"}.get(ms[0].channel[1]) if ms else None
     ok = bundled == c["members"] and (c.get("proto") in (None, proto)) and po.proto
     if ok and "layer" in c:
         ok = (2 if po.switchport else 3) == c["layer"]
-    return ok, f"{c['device']} Po{c['group']}: {bundled} bundled, protocol {proto}"
+    return ok, f"{c['device']} Po{c['num']}: {bundled} bundled, protocol {proto}"
 
 
 @kind("hsrp")
 def _(net, c):
-    k = (c["device"], parse_ifname(c["iface"]), c["group"])
+    k = (c["device"], parse_ifname(c["iface"]), c["num"])
     f = _if(net, c)
-    h = f.hsrp.get(c["group"]) if f else None
+    h = f.hsrp.get(c["num"]) if f else None
     st = net.hsrp_state.get(k)
     ok = h is not None and c.get("state") in (None, st) and c.get("vip") in (None, h.vip) \
         and c.get("preempt") in (None, h.preempt) and c.get("version") in (None, f.hsrp_version)
-    return ok, f"{c['device']} {c['iface']} group {c['group']}: {st}, vip {h.vip if h else None}, preempt {h.preempt if h else None}"
+    return ok, f"{c['device']} {c['iface']} group {c['num']}: {st}, vip {h.vip if h else None}, preempt {h.preempt if h else None}"
 
 
 @kind("config")

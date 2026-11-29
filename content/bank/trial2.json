@@ -1,0 +1,3865 @@
+[
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "rt",
+  "skills": [
+   "rt.default"
+  ],
+  "pages": [
+   [
+    58,
+    58
+   ]
+  ],
+  "objective": "3.3",
+  "official": true,
+  "stem": "R1's table has only connected routes and `ip route 0.0.0.0 0.0.0.0 203.0.113.1` is configured, but `Gateway of last resort is not set` appears. R1's only interface is 203.0.113.6/30. Why?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "The mask must be 255.255.255.255"
+    },
+    {
+     "id": "b",
+     "text": "203.0.113.1 is not in a connected subnet of R1"
+    },
+    {
+     "id": "c",
+     "text": "A default route needs an exit interface"
+    },
+    {
+     "id": "d",
+     "text": "Default routes are only valid with OSPF"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "203.0.113.6/30 is in 203.0.113.4/30 (usable .5 and .6). The next hop .1 is in another subnet and cannot be resolved.",
+  "hint": "Find every route that contains the destination, then pick the longest prefix.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 203.0.113.1 is not in a connected subnet of R1"
+  },
+  "id": "T2-SI036"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "dyn",
+  "skills": [
+   "dyn.eigrp"
+  ],
+  "pages": [
+   [
+    167,
+    168
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "R1 has three EIGRP paths: A with metric 5000 and reported distance 3000, B with metric 6000 and reported distance 5200, C with metric 9000 and reported distance 4500. Which statement is true?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "A is the successor and B is a feasible successor"
+    },
+    {
+     "id": "b",
+     "text": "B is the successor because its reported distance is highest"
+    },
+    {
+     "id": "c",
+     "text": "A is the successor and C is a feasible successor"
+    },
+    {
+     "id": "d",
+     "text": "A is the successor, B and C are feasible successors"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "a": "fd-rd",
+    "d": "fd-rd"
+   }
+  },
+  "explanation": "A has the lowest metric, so the feasible distance is 5000. C's reported distance 4500 is lower than 5000. B's 5200 is not.",
+  "hint": "Longest prefix, then administrative distance, then metric.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: A is the successor and C is a feasible successor"
+  },
+  "id": "T2-SI048"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "l4",
+  "skills": [
+   "l4.ports"
+  ],
+  "pages": [
+   [
+    198,
+    198
+   ]
+  ],
+  "objective": "1.5",
+  "official": true,
+  "stem": "Port 443 belongs to which IANA range?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Ephemeral"
+    },
+    {
+     "id": "b",
+     "text": "Well-known"
+    },
+    {
+     "id": "c",
+     "text": "Private"
+    },
+    {
+     "id": "d",
+     "text": "Registered"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Well-known ports are 0 to 1023.",
+  "hint": "Ask whether the application needs reliability, ordering or flow control.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI011"
+ },
+ {
+  "type": "multi",
+  "difficulty": "medium",
+  "domain": "dyn",
+  "skills": [
+   "dyn.rip"
+  ],
+  "pages": [
+   [
+    160,
+    163
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "Which two commands belong to a correct RIPv2 configuration that keeps subnet information? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "variance 2"
+    },
+    {
+     "id": "b",
+     "text": "version 2"
+    },
+    {
+     "id": "c",
+     "text": "router rip 100"
+    },
+    {
+     "id": "d",
+     "text": "no auto-summary"
+    },
+    {
+     "id": "e",
+     "text": "network 10.1.2.0 0.0.0.255"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "b",
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "RIP has no process number, its network command is classful and takes no wildcard, and variance belongs to EIGRP.",
+  "hint": "Longest prefix, then administrative distance, then metric.",
+  "est_seconds": 70,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU004"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "vlan",
+  "skills": [
+   "vlan.dtp_vtp"
+  ],
+  "pages": [
+   [
+    107,
+    108
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "An old switch with VTP server mode, the same domain and a higher revision number is connected to a production network. What is the danger?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "It becomes the spanning-tree root"
+    },
+    {
+     "id": "b",
+     "text": "Its trunks become access ports"
+    },
+    {
+     "id": "c",
+     "text": "All switches synchronise to its VLAN database"
+    },
+    {
+     "id": "d",
+     "text": "Its MAC table replaces the others"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "VTP servers and clients synchronise to the highest revision number, which can erase production VLANs.",
+  "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI022"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "ec",
+  "skills": [
+   "ec.loadbalance"
+  ],
+  "pages": [
+   [
+    136,
+    137
+   ]
+  ],
+  "objective": "2.4",
+  "official": true,
+  "stem": "Two switches are joined by four parallel Gigabit links without EtherChannel. Which two statements are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "All four links forward and share the load"
+    },
+    {
+     "id": "b",
+     "text": "Spanning tree leaves one of the four links forwarding"
+    },
+    {
+     "id": "c",
+     "text": "A bundle sends each frame on all members"
+    },
+    {
+     "id": "d",
+     "text": "Bundling them makes spanning tree see one logical interface"
+    },
+    {
+     "id": "e",
+     "text": "Bundling them creates four root ports"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "b",
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "STP blocks redundant parallel links. An EtherChannel is one interface to STP, so all members can be used.",
+  "hint": "Compare the mode pair first, then every setting that members must share.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU008"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "sub",
+  "skills": [
+   "sub.vlsm"
+  ],
+  "pages": [
+   [
+    72,
+    75
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "172.16.80.0/23 is allocated largest first with no gaps: 200, 100, 50 and 20 hosts. Which range of usable addresses does the 50-host network receive?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "172.16.81.193 - 172.16.81.254"
+    },
+    {
+     "id": "b",
+     "text": "172.16.81.128 - 172.16.81.191"
+    },
+    {
+     "id": "c",
+     "text": "172.16.81.129 - 172.16.81.190"
+    },
+    {
+     "id": "d",
+     "text": "172.16.81.1 - 172.16.81.126"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "a": "block-size",
+    "b": "minus-two",
+    "d": "block-size"
+   }
+  },
+  "explanation": "200 hosts take 80.0/24, 100 take 81.0/25, and 50 take 81.128/26 with usable addresses .129 to .190.",
+  "hint": "Write the mask's interesting octet, find the block size, then list the block boundaries.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 172.16.81.129 - 172.16.81.190"
+  },
+  "id": "T2-SI032"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "sub",
+  "skills": [
+   "sub.cidr"
+  ],
+  "pages": [
+   [
+    67,
+    69
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "What is the broadcast address of the subnet that contains 172.21.86.200/21?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "172.21.86.255"
+    },
+    {
+     "id": "b",
+     "text": "172.21.87.255"
+    },
+    {
+     "id": "c",
+     "text": "172.21.80.0"
+    },
+    {
+     "id": "d",
+     "text": "172.21.95.255"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {
+    "a": "class-boundary",
+    "c": "network-vs-broadcast",
+    "d": "block-size"
+   }
+  },
+  "explanation": "/21 blocks step by 8 in the third octet: 80 to 87. The broadcast address is 172.21.87.255.",
+  "hint": "Write the mask's interesting octet, find the block size, then list the block boundaries.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 172.21.87.255"
+  },
+  "id": "T2-SI019"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ospf",
+  "skills": [
+   "ospf.adjacency"
+  ],
+  "pages": [
+   [
+    188,
+    189
+   ]
+  ],
+  "objective": "3.4",
+  "official": true,
+  "stem": "Two routers show each other as FULL, but routes over this link never appear. One side uses the default Ethernet network type and the other `ip ospf network point-to-point`. What is the fix?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Use the same OSPF network type on both ends"
+    },
+    {
+     "id": "b",
+     "text": "Use the same process ID on both routers"
+    },
+    {
+     "id": "c",
+     "text": "Set priority 0 on both interfaces"
+    },
+    {
+     "id": "d",
+     "text": "Use the same router ID on both routers"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "a"
+   ],
+   "misconceptions": {
+    "b": "pid-match"
+   }
+  },
+  "explanation": "With mismatched network types the adjacency can look fine, but the link descriptions do not match, so the routes are not used.",
+  "hint": "List the parameters that must match, then compare both ends.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI049"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "stp",
+  "skills": [
+   "stp.root_election"
+  ],
+  "pages": [
+   [
+    113,
+    113
+   ],
+   [
+    124,
+    124
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "SW1 is root for VLAN 10 with priority 20490 shown in `show spanning-tree`. An engineer enters `spanning-tree vlan 10 root primary` on SW2. Which priority value does SW2 configure?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "16384"
+    },
+    {
+     "id": "b",
+     "text": "4096"
+    },
+    {
+     "id": "c",
+     "text": "20480"
+    },
+    {
+     "id": "d",
+     "text": "24576"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "a"
+   ],
+   "misconceptions": {
+    "d": "mac-only"
+   }
+  },
+  "explanation": "20490 is 20480 plus the extended system ID 10. Because the root is already lower than 24576, the command chooses 4096 less than the root's priority: 16384.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 16384"
+  },
+  "id": "T2-SI041"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "fhrp",
+  "skills": [
+   "fhrp.hsrp"
+  ],
+  "pages": [
+   [
+    192,
+    196
+   ]
+  ],
+  "objective": "3.5",
+  "official": true,
+  "stem": "Two HSRP routers have priority 100 and no preemption: R1 10.1.1.2 and R2 10.1.1.3. Both start at the same time. Later R1 is set to priority 200. Which router is active?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "R2 first, then R1"
+    },
+    {
+     "id": "b",
+     "text": "R1 first, then R2"
+    },
+    {
+     "id": "c",
+     "text": "R1, before and after the change"
+    },
+    {
+     "id": "d",
+     "text": "R2, before and after the change"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {
+    "a": "preempt-hsrp",
+    "b": "lowest-wins",
+    "c": "lowest-wins"
+   }
+  },
+  "explanation": "With equal priorities the highest IP address wins. Without preemption a later priority change does not take the role from a working active router.",
+  "hint": "Compare priority, then IP address, and check whether preemption is configured.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI051"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "fhrp",
+  "skills": [
+   "fhrp.concepts"
+  ],
+  "pages": [
+   [
+    191,
+    191
+   ]
+  ],
+  "objective": "3.5",
+  "official": true,
+  "stem": "Why does a host not need to change its ARP entry when the standby router becomes active?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "The host uses two default gateways"
+    },
+    {
+     "id": "b",
+     "text": "The virtual MAC address stays the same"
+    },
+    {
+     "id": "c",
+     "text": "The new active router copies the old router's interface MAC address"
+    },
+    {
+     "id": "d",
+     "text": "The ARP cache is cleared every 3 seconds"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "The virtual IP and virtual MAC move to the new active router, so the host's entry remains valid.",
+  "hint": "Compare priority, then IP address, and check whether preemption is configured.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI012"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "ios",
+  "skills": [
+   "ios.passwords"
+  ],
+  "pages": [
+   [
+    17,
+    18
+   ]
+  ],
+  "objective": "5.3",
+  "official": true,
+  "stem": "`service password-encryption` is enabled and later removed with `no service password-encryption`. What happens?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Existing passwords stay encrypted, new ones are stored in clear text"
+    },
+    {
+     "id": "b",
+     "text": "The enable secret is removed"
+    },
+    {
+     "id": "c",
+     "text": "All passwords return to clear text"
+    },
+    {
+     "id": "d",
+     "text": "Nothing changes until the router reloads"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "a"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Disabling the service does not decrypt current passwords. It only affects passwords set later.",
+  "hint": "Check which CLI mode the prompt shows and what each column of the output reports.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI015"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "ios",
+  "skills": [
+   "ios.config_mgmt"
+  ],
+  "pages": [
+   [
+    17,
+    17
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "Which command saves the running configuration so that it survives a reload?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "reload"
+    },
+    {
+     "id": "b",
+     "text": "copy running-config startup-config"
+    },
+    {
+     "id": "c",
+     "text": "show startup-config"
+    },
+    {
+     "id": "d",
+     "text": "copy startup-config running-config"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "The running-config must be copied to the startup-config, which is loaded at boot. `write` does the same.",
+  "hint": "Check which CLI mode the prompt shows and what each column of the output reports.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI005"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "sub",
+  "skills": [
+   "sub.cidr"
+  ],
+  "pages": [
+   [
+    67,
+    70
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "Which three addresses are usable hosts in 10.200.48.0/20? Select three.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "10.200.55.255"
+    },
+    {
+     "id": "b",
+     "text": "10.200.64.1"
+    },
+    {
+     "id": "c",
+     "text": "10.200.48.1"
+    },
+    {
+     "id": "d",
+     "text": "10.200.48.0"
+    },
+    {
+     "id": "e",
+     "text": "10.200.63.254"
+    },
+    {
+     "id": "f",
+     "text": "10.200.63.255"
+    }
+   ],
+   "select": 3
+  },
+  "key": {
+   "correct": [
+    "a",
+    "c",
+    "e"
+   ],
+   "misconceptions": {
+    "b": "block-size",
+    "d": "network-vs-broadcast",
+    "f": "network-vs-broadcast"
+   }
+  },
+  "explanation": "/20 covers 10.200.48.0 to 10.200.63.255. Only the first and last addresses are reserved, so 55.255 is usable.",
+  "hint": "Write the mask's interesting octet, find the block size, then list the block boundaries.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: ['10.200.63.254', '10.200.48.1', '10.200.55.255']"
+  },
+  "id": "T2-MU013"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "sub",
+  "skills": [
+   "sub.flsm"
+  ],
+  "pages": [
+   [
+    67,
+    71
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "A company must create 25 equal subnets from 192.168.96.0/20 and wants the largest possible subnets. What is the mask?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "255.255.254.0"
+    },
+    {
+     "id": "b",
+     "text": "255.255.255.128"
+    },
+    {
+     "id": "c",
+     "text": "255.255.255.0"
+    },
+    {
+     "id": "d",
+     "text": "255.255.255.192"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {
+    "a": "host-bits",
+    "c": "block-size",
+    "d": "block-size"
+   }
+  },
+  "explanation": "25 subnets need 5 borrowed bits (2^5 = 32). /20 + 5 = /25, which is 255.255.255.128.",
+  "hint": "Write the mask's interesting octet, find the block size, then list the block boundaries.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 255.255.255.128"
+  },
+  "id": "T2-SI031"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "stp",
+  "skills": [
+   "stp.rstp"
+  ],
+  "pages": [
+   [
+    128,
+    131
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "Which two statements about RSTP compatibility and features are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Alternate ports send their own BPDUs to the root"
+    },
+    {
+     "id": "b",
+     "text": "The functions of UplinkFast and BackboneFast are built in"
+    },
+    {
+     "id": "c",
+     "text": "RSTP cannot run per VLAN on Cisco switches"
+    },
+    {
+     "id": "d",
+     "text": "A port facing a classic STP switch falls back to classic STP behaviour"
+    },
+    {
+     "id": "e",
+     "text": "RSTP changes the rules for electing the root bridge"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "b",
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "RSTP keeps the same election rules, runs per VLAN as Rapid PVST+, and interoperates with classic STP per port.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU011"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "fund",
+  "skills": [
+   "fund.osi"
+  ],
+  "pages": [
+   [
+    10,
+    13
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "A technician can ping a server by IP address but the web page does not load. Up to which layer has the ping proved that communication works?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Layer 4"
+    },
+    {
+     "id": "b",
+     "text": "Layer 7"
+    },
+    {
+     "id": "c",
+     "text": "Layer 3"
+    },
+    {
+     "id": "d",
+     "text": "Layer 2 only"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "a": "layer-mixup",
+    "b": "layer-mixup",
+    "d": "layer-mixup"
+   }
+  },
+  "explanation": "ICMP echo tests Layers 1 to 3 in both directions. It says nothing about the transport port or the application.",
+  "hint": "Start from what the device, cable or layer is responsible for.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI014"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "eth",
+  "skills": [
+   "eth.arp"
+  ],
+  "pages": [
+   [
+    28,
+    28
+   ]
+  ],
+  "objective": "1.13",
+  "official": true,
+  "stem": "Which Windows or Cisco command output lists IP addresses together with their resolved MAC addresses?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "The ARP table"
+    },
+    {
+     "id": "b",
+     "text": "The MAC address table"
+    },
+    {
+     "id": "c",
+     "text": "The VLAN database"
+    },
+    {
+     "id": "d",
+     "text": "The routing table"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "a"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "The ARP table maps Layer 3 to Layer 2 addresses. The MAC address table maps MAC addresses to switch ports.",
+  "hint": "Switches learn from source addresses and forward on destination addresses.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI007"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "ec",
+  "skills": [
+   "ec.negotiation"
+  ],
+  "pages": [
+   [
+    138,
+    140
+   ]
+  ],
+  "objective": "2.4",
+  "official": true,
+  "stem": "One switch is set to `channel-group 2 mode auto`. The other switch must form a bundle without changing this. Which mode is needed there?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "auto"
+    },
+    {
+     "id": "b",
+     "text": "active"
+    },
+    {
+     "id": "c",
+     "text": "desirable"
+    },
+    {
+     "id": "d",
+     "text": "on"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "a": "passive-both",
+    "b": "proto-mix",
+    "d": "proto-mix"
+   }
+  },
+  "explanation": "Auto is the passive PAgP mode. PAgP desirable initiates.",
+  "hint": "Compare the mode pair first, then every setting that members must share.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI024"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "stp",
+  "skills": [
+   "stp.designated"
+  ],
+  "pages": [
+   [
+    115,
+    119
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "SW1 is root. SW1-SW2 is FastEthernet, SW1-SW3 and SW2-SW3 are Gigabit. SW2 has a lower MAC address than SW3. Which port is designated on the SW2-SW3 link?",
+  "exhibits": [
+   {
+    "kind": "topology",
+    "title": "VLAN 1 topology",
+    "topo": {
+     "devices": {
+      "SW1": {
+       "kind": "switch",
+       "x": 320,
+       "y": 40,
+       "ip": null,
+       "gw": null,
+       "note": null
+      },
+      "SW2": {
+       "kind": "switch",
+       "x": 120,
+       "y": 240,
+       "ip": null,
+       "gw": null,
+       "note": null
+      },
+      "SW3": {
+       "kind": "switch",
+       "x": 520,
+       "y": 240,
+       "ip": null,
+       "gw": null,
+       "note": null
+      }
+     },
+     "links": [
+      [
+       "SW1",
+       "f0/1",
+       "SW2",
+       "f0/1"
+      ],
+      [
+       "SW1",
+       "g0/2",
+       "SW3",
+       "g0/1"
+      ],
+      [
+       "SW2",
+       "g0/2",
+       "SW3",
+       "g0/2"
+      ]
+     ],
+     "labels": []
+    }
+   }
+  ],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "SW2 G0/2"
+    },
+    {
+     "id": "b",
+     "text": "Both ports"
+    },
+    {
+     "id": "c",
+     "text": "Neither, SW2 G0/2 and SW3 G0/2 both block"
+    },
+    {
+     "id": "d",
+     "text": "SW3 G0/2"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {
+    "a": "bid-before-cost",
+    "c": "bid-before-cost"
+   }
+  },
+  "explanation": "SW3's root path cost is 4. SW2 reaches the root through SW3 (4 + 4 = 8), so SW2 G0/2 is a root port and SW3 G0/2 is designated. Bridge ID is compared only when costs tie.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: SW3 G0/2"
+  },
+  "id": "T2-SI043"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "fund",
+  "skills": [
+   "fund.cabling"
+  ],
+  "pages": [
+   [
+    8,
+    9
+   ]
+  ],
+  "objective": "1.3",
+  "official": true,
+  "stem": "A campus needs a 3 km link between buildings. Which transceiver and medium fit best?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "RJ-45 with a crossover cable"
+    },
+    {
+     "id": "b",
+     "text": "SFP with multimode fibre"
+    },
+    {
+     "id": "c",
+     "text": "SFP with single-mode fibre"
+    },
+    {
+     "id": "d",
+     "text": "RJ-45 with Cat 6a UTP"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Single-mode fibre with a laser transmitter supports longer distances than multimode, and UTP is limited to about 100 m.",
+  "hint": "Start from what the device, cable or layer is responsible for.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI013"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "sub",
+  "skills": [
+   "sub.cidr"
+  ],
+  "pages": [
+   [
+    67,
+    70
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "Which prefix is the smallest single block that contains both 10.44.12.9 and 10.44.19.200?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "10.44.8.0/20"
+    },
+    {
+     "id": "b",
+     "text": "10.44.0.0/19"
+    },
+    {
+     "id": "c",
+     "text": "10.44.0.0/16"
+    },
+    {
+     "id": "d",
+     "text": "10.44.8.0/21"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {
+    "a": "block-size",
+    "c": "class-boundary",
+    "d": "block-size"
+   }
+  },
+  "explanation": "12 is 00001100 and 19 is 00010011. The first three bits of the third octet match, so the prefix is 16 + 3 = /19, starting at 10.44.0.0.",
+  "hint": "Write the mask's interesting octet, find the block size, then list the block boundaries.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 10.44.0.0/19"
+  },
+  "id": "T2-SI033"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "vlan",
+  "skills": [
+   "vlan.native"
+  ],
+  "pages": [
+   [
+    87,
+    87
+   ],
+   [
+    97,
+    97
+   ]
+  ],
+  "objective": "2.2",
+  "official": true,
+  "stem": "R1 uses router-on-a-stick and the switch trunk has native VLAN 10. Which configuration makes R1 receive VLAN 10 frames correctly?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "switchport trunk native vlan 10 on G0/0"
+    },
+    {
+     "id": "b",
+     "text": "encapsulation dot1q 1 native on G0/0.10"
+    },
+    {
+     "id": "c",
+     "text": "encapsulation dot1q 10 native on G0/0.10"
+    },
+    {
+     "id": "d",
+     "text": "encapsulation dot1q 10 on G0/0.10"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "d": "tag-native"
+   }
+  },
+  "explanation": "Native VLAN frames are untagged. The sub-interface needs the `native` keyword, or the address must be on the physical interface.",
+  "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI037"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "eth",
+  "skills": [
+   "eth.mac_learning"
+  ],
+  "pages": [
+   [
+    24,
+    25
+   ]
+  ],
+  "objective": "1.13",
+  "official": true,
+  "stem": "SW1 has PC-A on G0/1, PC-B on G0/2 and PC-C on G0/3, with an entry for PC-B only. PC-A sends a unicast to PC-C. Which ports transmit the frame, and what is learned?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "G0/2 and G0/3 transmit, PC-A is learned on G0/1"
+    },
+    {
+     "id": "b",
+     "text": "G0/3 transmits, PC-A is learned on G0/1"
+    },
+    {
+     "id": "c",
+     "text": "G0/1, G0/2 and G0/3 transmit, nothing is learned"
+    },
+    {
+     "id": "d",
+     "text": "G0/2 and G0/3 transmit, PC-C is learned on G0/3"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "a"
+   ],
+   "misconceptions": {
+    "b": "flood-mixup",
+    "c": "flood-mixup"
+   }
+  },
+  "explanation": "PC-C is an unknown unicast destination, so the frame is flooded from every port except the incoming one. Only the source address is learned.",
+  "hint": "Switches learn from source addresses and forward on destination addresses.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI028"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "ios",
+  "skills": [
+   "ios.modes"
+  ],
+  "pages": [
+   [
+    16,
+    16
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "Which command moves from privileged EXEC mode to global configuration mode?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "interface global"
+    },
+    {
+     "id": "b",
+     "text": "enable"
+    },
+    {
+     "id": "c",
+     "text": "config mode global"
+    },
+    {
+     "id": "d",
+     "text": "configure terminal"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "`configure terminal` (`conf t`) enters global configuration mode.",
+  "hint": "Check which CLI mode the prompt shows and what each column of the output reports.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI004"
+ },
+ {
+  "type": "multi",
+  "difficulty": "easy",
+  "domain": "fund",
+  "skills": [
+   "fund.osi"
+  ],
+  "pages": [
+   [
+    12,
+    13
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "Which two functions belong to the Data Link layer? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "End-to-end segmentation"
+    },
+    {
+     "id": "b",
+     "text": "Path selection"
+    },
+    {
+     "id": "c",
+     "text": "Dialogue control between applications"
+    },
+    {
+     "id": "d",
+     "text": "Node-to-node delivery"
+    },
+    {
+     "id": "e",
+     "text": "Detecting Physical layer errors"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "d",
+    "e"
+   ],
+   "misconceptions": {
+    "a": "layer-mixup",
+    "b": "layer-mixup",
+    "c": "layer-mixup"
+   }
+  },
+  "explanation": "Layer 2 provides node-to-node connectivity, formats data for the medium and detects errors with the FCS.",
+  "hint": "Start from what the device, cable or layer is responsible for.",
+  "est_seconds": 45,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU001"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "fund",
+  "skills": [
+   "fund.osi"
+  ],
+  "pages": [
+   [
+    11,
+    11
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "Which OSI layer translates data between application and network formats?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Transport"
+    },
+    {
+     "id": "b",
+     "text": "Application"
+    },
+    {
+     "id": "c",
+     "text": "Presentation"
+    },
+    {
+     "id": "d",
+     "text": "Session"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Layer 6, Presentation, translates data to the format needed for sending or for the application.",
+  "hint": "Start from what the device, cable or layer is responsible for.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI003"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ip",
+  "skills": [
+   "ip.addressing"
+  ],
+  "pages": [
+   [
+    35,
+    38
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "Four PCs are assigned 10.255.255.255/8, 192.168.0.255/23, 172.16.0.0/12 and 224.1.1.1/24. Which assignment is valid?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "10.255.255.255/8"
+    },
+    {
+     "id": "b",
+     "text": "172.16.0.0/12"
+    },
+    {
+     "id": "c",
+     "text": "224.1.1.1/24"
+    },
+    {
+     "id": "d",
+     "text": "192.168.0.255/23"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {
+    "a": "network-vs-broadcast",
+    "b": "network-vs-broadcast",
+    "c": "class-boundary"
+   }
+  },
+  "explanation": "192.168.0.0/23 spans 192.168.0.0 to 192.168.1.255, so 192.168.0.255 is an ordinary host. The others are a broadcast, a network and a multicast address.",
+  "hint": "Separate what stays constant end to end from what changes at each hop.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 192.168.0.255/23"
+  },
+  "id": "T2-SI030"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "stp",
+  "skills": [
+   "stp.timers"
+  ],
+  "pages": [
+   [
+    121,
+    121
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "A classic STP designated port is enabled on a working link with no topology failure elsewhere. With default timers, how long until it forwards traffic, and which states does it use?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "15 seconds, listening only"
+    },
+    {
+     "id": "b",
+     "text": "30 seconds, listening then learning"
+    },
+    {
+     "id": "c",
+     "text": "20 seconds, learning only"
+    },
+    {
+     "id": "d",
+     "text": "50 seconds, blocking then listening"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A new port spends one forward delay (15 s) in listening and one in learning. Max age is not involved.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI044"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "l4",
+  "skills": [
+   "l4.udp"
+  ],
+  "pages": [
+   [
+    202,
+    202
+   ]
+  ],
+  "objective": "1.5",
+  "official": true,
+  "stem": "Which feature does UDP provide?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Sequencing"
+    },
+    {
+     "id": "b",
+     "text": "Flow control with a window"
+    },
+    {
+     "id": "c",
+     "text": "Session multiplexing with port numbers"
+    },
+    {
+     "id": "d",
+     "text": "Acknowledgments"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "a": "tcp-udp",
+    "b": "tcp-udp",
+    "d": "tcp-udp"
+   }
+  },
+  "explanation": "UDP has source and destination ports, a length and a checksum. It has no sequence numbers, acknowledgments or window.",
+  "hint": "Ask whether the application needs reliability, ordering or flow control.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI026"
+ },
+ {
+  "type": "multi",
+  "difficulty": "medium",
+  "domain": "stp",
+  "skills": [
+   "stp.toolkit"
+  ],
+  "pages": [
+   [
+    122,
+    123
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "Which two statements about STP features are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "PortFast disables spanning tree on the port"
+    },
+    {
+     "id": "b",
+     "text": "BPDU Guard should be used on trunks between switches"
+    },
+    {
+     "id": "c",
+     "text": "`spanning-tree portfast bpduguard default` applies to PortFast-enabled ports"
+    },
+    {
+     "id": "d",
+     "text": "PortFast should be used only on ports to end hosts"
+    },
+    {
+     "id": "e",
+     "text": "A port err-disabled by BPDU Guard recovers when the BPDUs stop"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "c",
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "PortFast ports still take part in STP. An err-disabled port needs shutdown and no shutdown, and BPDU Guard belongs on edge ports.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 70,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU003"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "ospf",
+  "skills": [
+   "ospf.adjacency"
+  ],
+  "pages": [
+   [
+    188,
+    189
+   ]
+  ],
+  "objective": "3.4",
+  "official": true,
+  "stem": "Which three settings must match for two OSPF routers to become neighbours on an Ethernet link? Select three.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Process ID"
+    },
+    {
+     "id": "b",
+     "text": "Hello and dead timers"
+    },
+    {
+     "id": "c",
+     "text": "Area ID"
+    },
+    {
+     "id": "d",
+     "text": "Interface cost"
+    },
+    {
+     "id": "e",
+     "text": "Subnet and mask"
+    },
+    {
+     "id": "f",
+     "text": "Router ID"
+    }
+   ],
+   "select": 3
+  },
+  "key": {
+   "correct": [
+    "b",
+    "c",
+    "e"
+   ],
+   "misconceptions": {
+    "a": "pid-match"
+   }
+  },
+  "explanation": "Area, timers, subnet and authentication must match. Router IDs must be unique, and process ID and cost are local.",
+  "hint": "List the parameters that must match, then compare both ends.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU006"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "l4",
+  "skills": [
+   "l4.tcp"
+  ],
+  "pages": [
+   [
+    199,
+    201
+   ]
+  ],
+  "objective": "1.5",
+  "official": true,
+  "stem": "During a TCP three-way handshake the client's SYN has sequence number 700. The server's SYN-ACK has sequence number 3000. Which sequence and acknowledgment numbers does the client's final ACK carry?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Sequence 701, acknowledgment 3000"
+    },
+    {
+     "id": "b",
+     "text": "Sequence 701, acknowledgment 3001"
+    },
+    {
+     "id": "c",
+     "text": "Sequence 700, acknowledgment 3000"
+    },
+    {
+     "id": "d",
+     "text": "Sequence 3001, acknowledgment 701"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {
+    "a": "seq-ack",
+    "c": "seq-ack",
+    "d": "seq-ack"
+   }
+  },
+  "explanation": "SYN consumes one sequence number. The client continues at 701 and acknowledges the next expected server byte, 3001.",
+  "hint": "Ask whether the application needs reliability, ordering or flow control.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: Sequence 701, acknowledgment 3001"
+  },
+  "id": "T2-SI052"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "ios",
+  "skills": [
+   "ios.interfaces"
+  ],
+  "pages": [
+   [
+    41,
+    43
+   ]
+  ],
+  "objective": "1.4",
+  "official": true,
+  "stem": "An engineer wants to disable the 12 unused ports F0/5 to F0/16 of a switch in one step. Which command selects them?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "interface group f0/5 16"
+    },
+    {
+     "id": "b",
+     "text": "interface f0/5-f0/16"
+    },
+    {
+     "id": "c",
+     "text": "interface range f0/5 - 16"
+    },
+    {
+     "id": "d",
+     "text": "range interface f0/5 to 16"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "`interface range f0/5 - 16` enters range configuration mode, where `shutdown` applies to all selected ports.",
+  "hint": "Check which CLI mode the prompt shows and what each column of the output reports.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI016"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "dyn",
+  "skills": [
+   "dyn.ad_metric"
+  ],
+  "pages": [
+   [
+    154,
+    158
+   ]
+  ],
+  "objective": "3.1",
+  "official": true,
+  "stem": "R1 learns 10.1.0.0/16 by OSPF [110/20] and 10.1.5.0/24 by RIP [120/6], and has a static 10.1.0.0/16 with distance 130. Which routes are installed?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "10.1.0.0/16 static and 10.1.5.0/24 by RIP"
+    },
+    {
+     "id": "b",
+     "text": "Only 10.1.0.0/16 by OSPF"
+    },
+    {
+     "id": "c",
+     "text": "All three routes"
+    },
+    {
+     "id": "d",
+     "text": "10.1.0.0/16 by OSPF and 10.1.5.0/24 by RIP"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {
+    "a": "highest-wins",
+    "b": "metric-over-ad",
+    "c": "metric-over-ad"
+   }
+  },
+  "explanation": "Administrative distance is compared only for the same prefix: OSPF 110 beats static 130. The /24 is a different prefix and is installed as well.",
+  "hint": "Longest prefix, then administrative distance, then metric.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI047"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "fund",
+  "skills": [
+   "fund.cabling"
+  ],
+  "pages": [
+   [
+    5,
+    6
+   ]
+  ],
+  "objective": "1.3",
+  "official": true,
+  "stem": "Which cable connects a PC to a switch when neither side supports Auto MDI-X?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Serial DTE"
+    },
+    {
+     "id": "b",
+     "text": "Crossover"
+    },
+    {
+     "id": "c",
+     "text": "Straight-through"
+    },
+    {
+     "id": "d",
+     "text": "Rollover"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A PC transmits on pins 1 and 2, where a switch receives, so the wires go straight through.",
+  "hint": "Start from what the device, cable or layer is responsible for.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI002"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "ospf",
+  "skills": [
+   "ospf.areas_lsa"
+  ],
+  "pages": [
+   [
+    169,
+    171
+   ]
+  ],
+  "objective": "3.4",
+  "official": true,
+  "stem": "Which three statements about OSPF are correct? Select three.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Area numbers must match the process ID"
+    },
+    {
+     "id": "b",
+     "text": "Every router keeps the LSDB of all areas"
+    },
+    {
+     "id": "c",
+     "text": "All areas must connect to area 0"
+    },
+    {
+     "id": "d",
+     "text": "Smaller areas reduce the SPF work caused by changes"
+    },
+    {
+     "id": "e",
+     "text": "A router with interfaces in two areas is an ABR"
+    },
+    {
+     "id": "f",
+     "text": "OSPF advertises full routing tables every 30 minutes"
+    }
+   ],
+   "select": 3
+  },
+  "key": {
+   "correct": [
+    "c",
+    "d",
+    "e"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Areas divide the network around the backbone. Routers hold the LSDBs of their own areas. LSAs, not routing tables, are refreshed every 30 minutes.",
+  "hint": "List the parameters that must match, then compare both ends.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU015"
+ },
+ {
+  "type": "multi",
+  "difficulty": "medium",
+  "domain": "fhrp",
+  "skills": [
+   "fhrp.protocols"
+  ],
+  "pages": [
+   [
+    193,
+    194
+   ]
+  ],
+  "objective": "3.5",
+  "official": true,
+  "stem": "Which two statements about GLBP are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "It uses multicast 224.0.0.18"
+    },
+    {
+     "id": "b",
+     "text": "One AVG assigns up to four AVFs"
+    },
+    {
+     "id": "c",
+     "text": "It can load-balance within one subnet"
+    },
+    {
+     "id": "d",
+     "text": "Its virtual MAC starts with 0000.5e00.01"
+    },
+    {
+     "id": "e",
+     "text": "It is an open standard"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "b",
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "GLBP is Cisco proprietary and balances hosts of one subnet over several forwarders. 224.0.0.18 and 0000.5e00.01 belong to VRRP.",
+  "hint": "Compare priority, then IP address, and check whether preemption is configured.",
+  "est_seconds": 70,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU005"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "vlan",
+  "skills": [
+   "vlan.access"
+  ],
+  "pages": [
+   [
+    76,
+    78
+   ]
+  ],
+  "objective": "2.1",
+  "official": true,
+  "stem": "What does a VLAN separate at Layer 2?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Routing tables"
+    },
+    {
+     "id": "b",
+     "text": "Collision domains only"
+    },
+    {
+     "id": "c",
+     "text": "Broadcast domains"
+    },
+    {
+     "id": "d",
+     "text": "Port speeds"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Hosts in different VLANs are in different broadcast domains.",
+  "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI010"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "rt",
+  "skills": [
+   "rt.lpm"
+  ],
+  "pages": [
+   [
+    50,
+    52
+   ]
+  ],
+  "objective": "3.2",
+  "official": true,
+  "stem": "R1 has 192.168.0.0/16 via A, 192.168.128.0/17 via B, 192.168.160.0/19 via C and 192.168.191.0/24 via D. Where does a packet for 192.168.190.5 go?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "A"
+    },
+    {
+     "id": "b",
+     "text": "B"
+    },
+    {
+     "id": "c",
+     "text": "C"
+    },
+    {
+     "id": "d",
+     "text": "D"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {
+    "a": "ad-over-lpm",
+    "b": "ad-over-lpm",
+    "d": "block-size"
+   }
+  },
+  "explanation": "192.168.160.0/19 covers 160 to 191 and is the longest match. The /24 covers only 191.x.",
+  "hint": "Find every route that contains the destination, then pick the longest prefix.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: C"
+  },
+  "id": "T2-SI034"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "ivr",
+  "skills": [
+   "ivr.svi"
+  ],
+  "pages": [
+   [
+    98,
+    103
+   ]
+  ],
+  "objective": "2.1",
+  "official": true,
+  "stem": "SW1 (Layer 3 switch) must use G0/1 as a routed point-to-point link to R1 and route VLANs 10 and 20 for hosts. Which three commands are needed? Select three.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "`switchport mode trunk` on G0/1"
+    },
+    {
+     "id": "b",
+     "text": "`no switchport` on G0/1"
+    },
+    {
+     "id": "c",
+     "text": "`ip routing` in global configuration"
+    },
+    {
+     "id": "d",
+     "text": "`encapsulation dot1q 10` on the SVIs"
+    },
+    {
+     "id": "e",
+     "text": "`ip default-gateway` for the hosts"
+    },
+    {
+     "id": "f",
+     "text": "`no shutdown` on the SVIs"
+    }
+   ],
+   "select": 3
+  },
+  "key": {
+   "correct": [
+    "b",
+    "c",
+    "f"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A routed port needs `no switchport`, SVIs need `no shutdown`, and `ip routing` enables routing. Encapsulation is for router sub-interfaces.",
+  "hint": "Follow the VLAN to its gateway interface and check every condition for that interface to be up.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU009"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "stp",
+  "skills": [
+   "stp.rstp"
+  ],
+  "pages": [
+   [
+    130,
+    130
+   ],
+   [
+    134,
+    134
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "SW2 has two ports, G0/1 and G0/2, connected to the same hub segment, and SW2 is the designated bridge there. What is the role of the port with the higher port ID?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Alternate"
+    },
+    {
+     "id": "b",
+     "text": "Root"
+    },
+    {
+     "id": "c",
+     "text": "Backup"
+    },
+    {
+     "id": "d",
+     "text": "Designated"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A port that receives a superior BPDU from its own switch is a backup port. Alternate ports receive it from another switch.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI045"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "dyn",
+  "skills": [
+   "dyn.principles"
+  ],
+  "pages": [
+   [
+    153,
+    153
+   ],
+   [
+    158,
+    158
+   ]
+  ],
+  "objective": "3.1",
+  "official": true,
+  "stem": "Which statement describes a link-state routing protocol?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Each router knows only its neighbours' metrics"
+    },
+    {
+     "id": "b",
+     "text": "Routers choose the path with the fewest autonomous systems"
+    },
+    {
+     "id": "c",
+     "text": "Each router builds the same map and calculates its own best routes"
+    },
+    {
+     "id": "d",
+     "text": "Routers send their whole routing table every 30 seconds"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Link-state routers flood LSAs until all have the same map, then calculate routes independently. The second and third choices describe distance vector behaviour.",
+  "hint": "Longest prefix, then administrative distance, then metric.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI025"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "ospf",
+  "skills": [
+   "ospf.dr_bdr"
+  ],
+  "pages": [
+   [
+    184,
+    185
+   ]
+  ],
+  "objective": "3.4",
+  "official": true,
+  "stem": "R1 (priority 1, RID 10.0.0.1), R2 (priority 1, RID 10.0.0.2) and R3 (priority 0, RID 10.0.0.3) start together on one Ethernet segment. Which two statements are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "R3 and R1 stay in 2-WAY"
+    },
+    {
+     "id": "b",
+     "text": "R3 is the DR because of its router ID"
+    },
+    {
+     "id": "c",
+     "text": "R3 sends its updates to 224.0.0.6"
+    },
+    {
+     "id": "d",
+     "text": "R2 is the DR and R1 is the BDR"
+    },
+    {
+     "id": "e",
+     "text": "R1 is the DR because of its router ID"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "c",
+    "d"
+   ],
+   "misconceptions": {
+    "b": "highest-wins",
+    "e": "lowest-wins"
+   }
+  },
+  "explanation": "R3 cannot be elected because its priority is 0. R2 wins on router ID. R3 is a DROther, becomes FULL with both and sends to the DR/BDR address 224.0.0.6.",
+  "hint": "List the parameters that must match, then compare both ends.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU007"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "vlan",
+  "skills": [
+   "vlan.trunk"
+  ],
+  "pages": [
+   [
+    89,
+    89
+   ]
+  ],
+  "objective": "2.2",
+  "official": true,
+  "stem": "On a switch that supports ISL and 802.1Q, `switchport mode trunk` is rejected because the encapsulation is Auto. Which command is needed first?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "encapsulation dot1q 1"
+    },
+    {
+     "id": "b",
+     "text": "switchport trunk encapsulation dot1q"
+    },
+    {
+     "id": "c",
+     "text": "switchport trunk native vlan 1"
+    },
+    {
+     "id": "d",
+     "text": "switchport nonegotiate"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Such switches require a manual encapsulation before manual trunk mode is accepted.",
+  "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI021"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "rt",
+  "skills": [
+   "rt.static"
+  ],
+  "pages": [
+   [
+    53,
+    57
+   ]
+  ],
+  "objective": "3.3",
+  "official": true,
+  "stem": "R1 and R2 are directly connected. R1 has a static route to R2's LAN, and R2 has no route to R1's LAN. A PC on R1's LAN pings a PC on R2's LAN. What happens?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "R1 drops the request"
+    },
+    {
+     "id": "b",
+     "text": "The ping succeeds because routers remember flows"
+    },
+    {
+     "id": "c",
+     "text": "R2 drops the request before it reaches the PC"
+    },
+    {
+     "id": "d",
+     "text": "The request arrives, but the reply is lost at R2"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Routing must work in both directions. R2 delivers the request on its connected LAN but has no route for the reply.",
+  "hint": "Find every route that contains the destination, then pick the longest prefix.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI020"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ios",
+  "skills": [
+   "ios.interfaces"
+  ],
+  "pages": [
+   [
+    45,
+    46
+   ]
+  ],
+  "objective": "1.4",
+  "official": true,
+  "stem": "`show interfaces g0/2` lists 0 runts, 812 CRC errors and 0 collisions, and the count of CRC errors increases. Duplex is full on both ends. Which cause is most likely?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "A duplex mismatch"
+    },
+    {
+     "id": "b",
+     "text": "A missing VLAN"
+    },
+    {
+     "id": "c",
+     "text": "A damaged cable or interference"
+    },
+    {
+     "id": "d",
+     "text": "Frames larger than 1518 bytes"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "CRC errors mean the FCS check failed, so bits were corrupted in transit. A duplex mismatch would add collisions, and oversized frames count as giants.",
+  "hint": "Check which CLI mode the prompt shows and what each column of the output reports.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI027"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "fund",
+  "skills": [
+   "fund.devices"
+  ],
+  "pages": [
+   [
+    3,
+    3
+   ]
+  ],
+  "objective": "1.1",
+  "official": true,
+  "stem": "A laptop downloads a file from another laptop in a peer-to-peer exchange. During the download, what is the role of the sending laptop?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Client"
+    },
+    {
+     "id": "b",
+     "text": "Server"
+    },
+    {
+     "id": "c",
+     "text": "Switch"
+    },
+    {
+     "id": "d",
+     "text": "Firewall"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A server is whatever device provides the service at that moment. The same device can be a client in another exchange.",
+  "hint": "Start from what the device, cable or layer is responsible for.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI001"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ivr",
+  "skills": [
+   "ivr.svi"
+  ],
+  "pages": [
+   [
+    99,
+    104
+   ]
+  ],
+  "objective": "2.1",
+  "official": true,
+  "stem": "A Layer 3 switch has up/up SVIs for VLANs 10 and 20, and hosts use them as gateways. Hosts ping their own gateway but not the other VLAN. `show ip route` shows no connected routes. What is missing?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "no switchport on the access ports"
+    },
+    {
+     "id": "b",
+     "text": "A trunk to a router"
+    },
+    {
+     "id": "c",
+     "text": "ip routing"
+    },
+    {
+     "id": "d",
+     "text": "ip default-gateway"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Without `ip routing`, a multilayer switch does not route between its SVIs. `no switchport` makes a port a routed port, which access ports must not be.",
+  "hint": "Follow the VLAN to its gateway interface and check every condition for that interface to be up.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI040"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ec",
+  "skills": [
+   "ec.consistency"
+  ],
+  "pages": [
+   [
+    141,
+    144
+   ]
+  ],
+  "objective": "2.4",
+  "official": true,
+  "stem": "`show etherchannel summary` on SW1 shows `Po1(SD) LACP Gi0/1(I) Gi0/2(I)`. The links are up. Which cause fits?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "The members are administratively down"
+    },
+    {
+     "id": "b",
+     "text": "Po1 is a Layer 3 port-channel"
+    },
+    {
+     "id": "c",
+     "text": "The other switch is not running LACP on these ports"
+    },
+    {
+     "id": "d",
+     "text": "One member has a different native VLAN"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Flag I means stand-alone: the port is up but no LACP partner was found, so no bundle formed. A settings mismatch would show s.",
+  "hint": "Compare the mode pair first, then every setting that members must share.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI046"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "ip",
+  "skills": [
+   "ip.header"
+  ],
+  "pages": [
+   [
+    48,
+    48
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "How many bits long is the Protocol field of the IPv4 header?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "4"
+    },
+    {
+     "id": "b",
+     "text": "8"
+    },
+    {
+     "id": "c",
+     "text": "16"
+    },
+    {
+     "id": "d",
+     "text": "13"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "The Protocol field is 8 bits and identifies the encapsulated protocol, such as 6 for TCP and 17 for UDP.",
+  "hint": "Separate what stays constant end to end from what changes at each hop.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI009"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "vlan",
+  "skills": [
+   "vlan.trunk"
+  ],
+  "pages": [
+   [
+    86,
+    92
+   ]
+  ],
+  "objective": "2.2",
+  "official": true,
+  "stem": "PC1 (VLAN 10) is on SW1 and PC2 (VLAN 10) on SW3. SW1-SW2 and SW2-SW3 are trunks that allow all VLANs. VLAN 10 exists on SW1 and SW3 but not on SW2. What happens to PC1's frames for PC2?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "SW2 creates VLAN 10 automatically from the tag"
+    },
+    {
+     "id": "b",
+     "text": "SW2 forwards them because trunks allow all VLANs"
+    },
+    {
+     "id": "c",
+     "text": "SW2 does not forward VLAN 10"
+    },
+    {
+     "id": "d",
+     "text": "SW2 floods them in VLAN 1"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A switch forwards only VLANs that exist locally: 'allowed and active'. VLAN 10 must be created on SW2.",
+  "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI038"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "rt",
+  "skills": [
+   "rt.static"
+  ],
+  "pages": [
+   [
+    53,
+    57
+   ]
+  ],
+  "objective": "3.3",
+  "official": true,
+  "stem": "R1 has `ip route 10.7.0.0 255.255.0.0 10.1.12.2`. G0/0 (10.1.12.1/30) then goes down, and R1 has no other route that contains 10.1.12.2. What happens to the static route?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "It is replaced by a default route"
+    },
+    {
+     "id": "b",
+     "text": "It is removed from the running-config"
+    },
+    {
+     "id": "c",
+     "text": "It stays in the routing table and traffic is dropped"
+    },
+    {
+     "id": "d",
+     "text": "It is removed from the routing table but stays in the running-config"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "The next hop can no longer be resolved, so the route is not installed. The configuration itself is unchanged.",
+  "hint": "Find every route that contains the destination, then pick the longest prefix.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI035"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ospf",
+  "skills": [
+   "ospf.cost"
+  ],
+  "pages": [
+   [
+    175,
+    177
+   ]
+  ],
+  "objective": "3.4",
+  "official": true,
+  "stem": "R1 uses the default reference bandwidth. It has a 10-Gigabit path of two hops and a FastEthernet path of one hop to a FastEthernet LAN on the destination router. Which path does OSPF prefer?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "The FastEthernet path, cost 2 against 3"
+    },
+    {
+     "id": "b",
+     "text": "The 10-Gigabit path, cost 2 against 20"
+    },
+    {
+     "id": "c",
+     "text": "The 10-Gigabit path, because bandwidth is compared first"
+    },
+    {
+     "id": "d",
+     "text": "Both equally, because every cost is 1"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "a"
+   ],
+   "misconceptions": {
+    "b": "ref-bw",
+    "c": "ref-bw",
+    "d": "cumulative-cost"
+   }
+  },
+  "explanation": "With reference 100 Mbps, FastEthernet, Gigabit and 10-Gigabit all cost 1. One hop plus the LAN is 2; two hops plus the LAN is 3. A higher reference bandwidth would fix this.",
+  "hint": "List the parameters that must match, then compare both ends.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: The FastEthernet path, cost 2 against 3"
+  },
+  "id": "T2-SI050"
+ },
+ {
+  "type": "multi",
+  "difficulty": "medium",
+  "domain": "eth",
+  "skills": [
+   "eth.arp"
+  ],
+  "pages": [
+   [
+    27,
+    28
+   ],
+   [
+    191,
+    191
+   ]
+  ],
+  "objective": "1.13",
+  "official": true,
+  "stem": "Which two statements about gratuitous ARP are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "It resolves the default gateway of another subnet"
+    },
+    {
+     "id": "b",
+     "text": "It is a unicast to the previous active router"
+    },
+    {
+     "id": "c",
+     "text": "It asks every host for its IP address"
+    },
+    {
+     "id": "d",
+     "text": "It is an ARP reply sent without a request"
+    },
+    {
+     "id": "e",
+     "text": "It is sent to FFFF.FFFF.FFFF"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "d",
+    "e"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "A gratuitous ARP is an unrequested reply, broadcast so that switches and hosts update their tables. FHRP routers send it after a role change.",
+  "hint": "Switches learn from source addresses and forward on destination addresses.",
+  "est_seconds": 70,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU002"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ivr",
+  "skills": [
+   "ivr.roas"
+  ],
+  "pages": [
+   [
+    93,
+    96
+   ]
+  ],
+  "objective": "2.1",
+  "official": true,
+  "stem": "SW1's trunk to R1 allows VLANs 10 and 20. R1 has G0/0.10 and G0/0.20 with correct encapsulation and addresses, yet both sub-interfaces are administratively down or down. Which single command can fix both?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "switchport mode trunk on GigabitEthernet0/0"
+    },
+    {
+     "id": "b",
+     "text": "no shutdown on GigabitEthernet0/0.10"
+    },
+    {
+     "id": "c",
+     "text": "ip routing on R1"
+    },
+    {
+     "id": "d",
+     "text": "no shutdown on GigabitEthernet0/0"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Sub-interfaces depend on the physical interface, which is shut down by default on a router.",
+  "hint": "Follow the VLAN to its gateway interface and check every condition for that interface to be up.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI039"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "ip",
+  "skills": [
+   "ip.packet_life"
+  ],
+  "pages": [
+   [
+    59,
+    66
+   ]
+  ],
+  "objective": "3.2",
+  "official": true,
+  "stem": "PC1 sends a packet with TTL 64 through R1, R2 and R3 to a server. What is the TTL when the server receives it, and how many times was the Ethernet header replaced by routers?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "64, three times"
+    },
+    {
+     "id": "b",
+     "text": "61, three times"
+    },
+    {
+     "id": "c",
+     "text": "61, once"
+    },
+    {
+     "id": "d",
+     "text": "60, four times"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Every router on the path decrements the TTL by one and builds a new Ethernet header for the next link.",
+  "hint": "Separate what stays constant end to end from what changes at each hop.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: 61, three times"
+  },
+  "id": "T2-SI029"
+ },
+ {
+  "type": "single",
+  "difficulty": "hard",
+  "domain": "stp",
+  "skills": [
+   "stp.root_port",
+   "stp.root_cost"
+  ],
+  "pages": [
+   [
+    115,
+    119
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "SW1 is root. SW3 has two equal Gigabit links to SW2: SW2 G0/2 to SW3 G0/1, and SW2 G0/3 to SW3 G0/2. Port priorities are default. Which is SW3's root port, and which value decides?",
+  "exhibits": [
+   {
+    "kind": "topology",
+    "title": "VLAN 1 topology",
+    "topo": {
+     "devices": {
+      "SW1": {
+       "kind": "switch",
+       "x": 320,
+       "y": 40,
+       "ip": null,
+       "gw": null,
+       "note": null
+      },
+      "SW2": {
+       "kind": "switch",
+       "x": 140,
+       "y": 240,
+       "ip": null,
+       "gw": null,
+       "note": null
+      },
+      "SW3": {
+       "kind": "switch",
+       "x": 500,
+       "y": 240,
+       "ip": null,
+       "gw": null,
+       "note": null
+      }
+     },
+     "links": [
+      [
+       "SW1",
+       "g0/1",
+       "SW2",
+       "g0/1"
+      ],
+      [
+       "SW2",
+       "g0/2",
+       "SW3",
+       "g0/1"
+      ],
+      [
+       "SW2",
+       "g0/3",
+       "SW3",
+       "g0/2"
+      ]
+     ],
+     "labels": []
+    }
+   }
+  ],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "G0/1, decided by SW3's port ID"
+    },
+    {
+     "id": "b",
+     "text": "G0/1, decided by SW2's port ID"
+    },
+    {
+     "id": "c",
+     "text": "G0/1, decided by root path cost"
+    },
+    {
+     "id": "d",
+     "text": "G0/2, decided by SW2's port ID"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {
+    "a": "local-portid",
+    "d": "highest-wins"
+   }
+  },
+  "explanation": "Cost and neighbour Bridge ID are equal on both links. The lowest neighbour port ID wins: SW2 G0/2, which connects to SW3 G0/1.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 75,
+  "verification": {
+   "method": "oracle",
+   "detail": "Key recomputed by independent code: G0/1, decided by SW2's port ID"
+  },
+  "id": "T2-SI042"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "stp",
+  "skills": [
+   "stp.states"
+  ],
+  "pages": [
+   [
+    120,
+    120
+   ]
+  ],
+  "objective": "2.5",
+  "official": true,
+  "stem": "Which classic STP states are stable?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Listening and learning"
+    },
+    {
+     "id": "b",
+     "text": "Learning and forwarding"
+    },
+    {
+     "id": "c",
+     "text": "Blocking and listening"
+    },
+    {
+     "id": "d",
+     "text": "Blocking and forwarding"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Root and designated ports stay forwarding and non-designated ports stay blocking. Listening and learning are transitional.",
+  "hint": "Root bridge first, then one root port per switch, then one designated port per segment. Lower is better at every step.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI023"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "eth",
+  "skills": [
+   "eth.frame"
+  ],
+  "pages": [
+   [
+    22,
+    22
+   ]
+  ],
+  "objective": "1.13",
+  "official": true,
+  "stem": "What is the length of the Ethernet preamble?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "1 byte"
+    },
+    {
+     "id": "b",
+     "text": "8 bits"
+    },
+    {
+     "id": "c",
+     "text": "7 bytes"
+    },
+    {
+     "id": "d",
+     "text": "4 bytes"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "c"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "The preamble has 7 bytes of alternating ones and zeros, followed by the 1-byte SFD.",
+  "hint": "Switches learn from source addresses and forward on destination addresses.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI006"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "eth",
+  "skills": [
+   "eth.mac_learning"
+  ],
+  "pages": [
+   [
+    25,
+    25
+   ]
+  ],
+  "objective": "1.13",
+  "official": true,
+  "stem": "By default, when does a Cisco switch remove a dynamic MAC address entry?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "After 30 seconds"
+    },
+    {
+     "id": "b",
+     "text": "Only when the switch reloads"
+    },
+    {
+     "id": "c",
+     "text": "When the ARP cache expires"
+    },
+    {
+     "id": "d",
+     "text": "After 5 minutes of inactivity"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "Dynamic entries age out after 300 seconds without a frame from that source address.",
+  "hint": "Switches learn from source addresses and forward on destination addresses.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI017"
+ },
+ {
+  "type": "single",
+  "difficulty": "easy",
+  "domain": "ip",
+  "skills": [
+   "ip.addressing"
+  ],
+  "pages": [
+   [
+    35,
+    35
+   ]
+  ],
+  "objective": "1.6",
+  "official": true,
+  "stem": "Which range is reserved for testing the TCP/IP stack on the local device?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "224.0.0.0/4"
+    },
+    {
+     "id": "b",
+     "text": "127.0.0.0/8"
+    },
+    {
+     "id": "c",
+     "text": "240.0.0.0/4"
+    },
+    {
+     "id": "d",
+     "text": "10.0.0.0/8"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "b"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "127.0.0.0 to 127.255.255.255 are loopback addresses.",
+  "hint": "Separate what stays constant end to end from what changes at each hop.",
+  "est_seconds": 30,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI008"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "ip",
+  "skills": [
+   "ip.packet_life"
+  ],
+  "pages": [
+   [
+    59,
+    66
+   ]
+  ],
+  "objective": "3.2",
+  "official": true,
+  "stem": "Server S (172.16.9.9) answers PC1 (10.1.1.10) through R2 and R1. On the LAN between R1 and PC1, which two fields does the reply carry? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "Source IP of R1"
+    },
+    {
+     "id": "b",
+     "text": "Destination MAC of R1"
+    },
+    {
+     "id": "c",
+     "text": "Source IP 172.16.9.9"
+    },
+    {
+     "id": "d",
+     "text": "Source MAC of S"
+    },
+    {
+     "id": "e",
+     "text": "Source MAC of R1"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "c",
+    "e"
+   ],
+   "misconceptions": {
+    "a": "ip-hop-by-hop",
+    "d": "mac-end-to-end"
+   }
+  },
+  "explanation": "IP addresses are end to end. The frame on PC1's LAN is built by R1 and addressed to PC1.",
+  "hint": "Separate what stays constant end to end from what changes at each hop.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU012"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "vlan",
+  "skills": [
+   "vlan.trunk"
+  ],
+  "pages": [
+   [
+    86,
+    90
+   ]
+  ],
+  "objective": "2.2",
+  "official": true,
+  "stem": "SW1 G0/1 is a trunk. An engineer enters `switchport trunk allowed vlan 10-30`, then `switchport trunk allowed vlan except 20`. Which two VLANs are now allowed? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "VLAN 0"
+    },
+    {
+     "id": "b",
+     "text": "VLAN 20"
+    },
+    {
+     "id": "c",
+     "text": "VLAN 5"
+    },
+    {
+     "id": "d",
+     "text": "VLAN 25"
+    },
+    {
+     "id": "e",
+     "text": "VLAN 4095"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "c",
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "`except 20` replaces the list with all VLANs other than 20. 0 and 4095 are reserved.",
+  "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU010"
+ },
+ {
+  "type": "multi",
+  "difficulty": "hard",
+  "domain": "dyn",
+  "skills": [
+   "dyn.floating"
+  ],
+  "pages": [
+   [
+    158,
+    158
+   ]
+  ],
+  "objective": "3.3",
+  "official": true,
+  "stem": "R1's primary path to 0.0.0.0/0 is `ip route 0.0.0.0 0.0.0.0 198.51.100.1`. A backup through 203.0.113.1 must be used only if the first fails. Which two statements are correct? Select two.",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "`ip route 0.0.0.0 0.0.0.0 203.0.113.1 1` works as the backup"
+    },
+    {
+     "id": "b",
+     "text": "The backup is absent from the routing table while the primary is valid"
+    },
+    {
+     "id": "c",
+     "text": "The backup is used if a router beyond 198.51.100.1 fails"
+    },
+    {
+     "id": "d",
+     "text": "`ip route 0.0.0.0 0.0.0.0 203.0.113.1 10` works as the backup"
+    },
+    {
+     "id": "e",
+     "text": "The backup needs a lower distance than the primary"
+    }
+   ],
+   "select": 2
+  },
+  "key": {
+   "correct": [
+    "b",
+    "d"
+   ],
+   "misconceptions": {
+    "a": "metric-over-ad"
+   }
+  },
+  "explanation": "The backup needs a distance above 1. A static route only reacts to its own next hop or interface becoming unreachable, not to remote failures.",
+  "hint": "Longest prefix, then administrative distance, then metric.",
+  "est_seconds": 90,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-MU014"
+ },
+ {
+  "type": "single",
+  "difficulty": "medium",
+  "domain": "ip",
+  "skills": [
+   "ip.header"
+  ],
+  "pages": [
+   [
+    48,
+    48
+   ]
+  ],
+  "objective": "-",
+  "official": false,
+  "stem": "The IHL field of an IPv4 header contains the value 5. What does this mean?",
+  "exhibits": [],
+  "body": {
+   "options": [
+    {
+     "id": "a",
+     "text": "The header is 5 bytes long"
+    },
+    {
+     "id": "b",
+     "text": "The packet is 5 bytes long"
+    },
+    {
+     "id": "c",
+     "text": "Five options are present"
+    },
+    {
+     "id": "d",
+     "text": "The header is 20 bytes long and has no options"
+    }
+   ],
+   "select": 1
+  },
+  "key": {
+   "correct": [
+    "d"
+   ],
+   "misconceptions": {}
+  },
+  "explanation": "IHL counts 4-byte units: 5 x 4 = 20 bytes, the minimum, so there are no options.",
+  "hint": "Separate what stays constant end to end from what changes at each hop.",
+  "est_seconds": 55,
+  "verification": {
+   "method": "author-reviewed",
+   "detail": "Written and reviewed against the cited pages and Cisco documentation knowledge; no computed check."
+  },
+  "id": "T2-SI018"
+ }
+]

@@ -279,6 +279,7 @@ class LabEvent(Base):
     device: Mapped[str | None] = mapped_column(String(32))
     line: Mapped[str | None] = mapped_column(Text)
     output: Mapped[str | None] = mapped_column(Text)
+    changed: Mapped[bool] = mapped_column(Boolean, default=False)
     at: Mapped[float] = mapped_column(Float)
 
 
