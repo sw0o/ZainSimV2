@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import time
 import urllib.request
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
@@ -52,17 +53,33 @@ class SimProvider(LabProvider):
     name = "zainsim"
     MAX = 64
 
-    def __init__(self):
+    MAX_STEP = 900  # seconds of real idle time applied to the simulated clock at once
+
+    def __init__(self, clock=time.monotonic):
         self._labs: dict[str, tuple[Network, dict[str, Session]]] = {}
+        self._seen: dict[str, float] = {}
+        self.clock = clock
+
+    def tick(self, key):
+        """Advance the lab's simulated clock by the real time since it was last used,
+        so protocol timers (STP forward delay, dead/hold/invalid timers) run in real time."""
+        now = self.clock()
+        last = self._seen.get(key, now)
+        self._seen[key] = now
+        self._labs[key][0].advance(min(max(now - last, 0.0), self.MAX_STEP))
 
     def capability(self):
         return Capability(
             "zainsim", "ZainSim deterministic training simulator", False, True,
             "Limited simulation. Commands are parsed by ZainSim and evaluated against a purpose-built network model. No Cisco software is executed.",
-            ["Interfaces and IPv4 addressing", "VLANs, access ports, 802.1Q trunks, DTP outcome, native VLAN mismatch", "Per-VLAN STP/RSTP roles, states and costs, PortFast, BPDU Guard",
+            ["Interfaces and IPv4 addressing", "VLANs, access ports, 802.1Q trunks, DTP outcome, native VLAN mismatch", "Per-VLAN STP/RSTP roles, states and costs, PortFast, BPDU Guard", "STP timers: listening and learning (forward delay), max age after indirect failures; Rapid PVST+ and PortFast skip them",
              "EtherChannel (LACP, PAgP, static; Layer 2 and Layer 3)", "Router-on-a-stick, SVIs, routed ports", "Static, default and floating static routes, longest prefix match, proxy ARP",
-             "Single-area OSPFv2: neighbours, DR/BDR, cost, passive interfaces, default origination", "HSRP v1/v2 roles, preemption, failover", "ping, traceroute, ARP and MAC learning, show commands"],
-            ["Convergence is instantaneous: timers and transitional states (listening, learning, EXSTART during normal operation) are not observable", "RIP and EIGRP configuration is stored but routes are not computed",
+             "Single-area OSPFv2: neighbours, DR/BDR, cost, passive interfaces, default origination, adjacency states while forming, dead timer",
+             "RIPv1/v2: hop count, split horizon, auto-summary, passive interfaces, default origination, ECMP, invalid timer",
+             "EIGRP: neighbours, composite metric, feasible distance, successors and feasible successors, variance, passive interfaces, hold timer", "HSRP v1/v2 roles, preemption, failover", "ping, traceroute, ARP and MAC learning, show commands"],
+            ["Timers run on a simulated clock driven by real time between commands; a lab rebuilt after a restart, and grading, use the converged state",
+             "RIP holddown and the EIGRP query process (DUAL active state) are not modelled; EIGRP auto-summary does not install a Null0 route",
+             "OSPF and RIP keep routes from a silent neighbour only on the directly attached router while the dead/invalid timer runs",
              "No VTP, CDP, ACL, NAT, DHCP or IPv6", "Spanning tree is always computed loop-free per VLAN; broadcast storms are not simulated",
              "Multi-area OSPF route types are not modelled", "Line and enable passwords are stored but not prompted for"])
 
@@ -72,8 +89,13 @@ class SimProvider(LabProvider):
         self._labs[key] = (net, ss)
         for dev, line in history:
             ss[dev].execute(line)
+        if history:
+            net.settle()  # a rebuilt lab resumes converged: the recorded commands are in the past
+        self._seen[key] = self.clock()
         while len(self._labs) > self.MAX:
-            self._labs.pop(next(iter(self._labs)))
+            k = next(iter(self._labs))
+            self._labs.pop(k)
+            self._seen.pop(k, None)
 
     def exists(self, key):
         return key in self._labs
@@ -85,6 +107,8 @@ class SimProvider(LabProvider):
         return self._labs[key][1][device].prompt
 
     def execute(self, key, device, line):
+        self.tick(key)
+        self._labs[key][0].ensure()
         s = self._labs[key][1][device]
         out = s.execute(line)
         return {"output": out, "prompt": s.prompt}
@@ -96,8 +120,8 @@ class SimProvider(LabProvider):
         return complete(self._labs[key][1][device].mode, text)
 
     def capture(self, key):
-        net, _ = self._labs[key]
-        net.ensure()
+        net = self._labs[key][0].clone()
+        net.settle()  # evidence shows the converged state that grading used
         st = {}
         for n, d in net.devices.items():
             st[n] = {"interfaces": {f.name: {"status": f.status, "protocol": "up" if f.proto else "down", "ip": f"{f.ip}/{f.plen}" if f.ip else None,
@@ -105,6 +129,7 @@ class SimProvider(LabProvider):
         return st
 
     def links(self, key):
+        self.tick(key)
         net, _ = self._labs[key]
         net.ensure()
         return [{"a": a, "ai": ai, "b": b, "bi": bi, "up": net.ifc(a, ai).link and net.ifc(b, bi).link} for a, ai, b, bi in net.links]
@@ -114,6 +139,7 @@ class SimProvider(LabProvider):
 
     def destroy(self, key):
         self._labs.pop(key, None)
+        self._seen.pop(key, None)
 
 
 class Gns3Provider(LabProvider):

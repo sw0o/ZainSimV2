@@ -35,6 +35,7 @@ def play(net, script):
             if lines and lines[0].split()[0] not in ("show", "ping", "traceroute", "copy", "write", "clear"):
                 s.execute("configure terminal")
         for ln in lines:
+            net.advance(60)  # the author waits for protocol timers (STP 30-50 s) before each step
             net.ensure()
             before = fingerprint(net.devices[dev])
             out = s.execute(ln)

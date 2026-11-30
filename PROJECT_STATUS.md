@@ -19,7 +19,7 @@ Foundation, exam engine (8 task types, Try, Exam, Review), events and timing, sc
 All 360 pass the automated build rules. No second network expert has reviewed the 191 conceptual items, so they are not independently verified.
 
 ## Network emulation
-ZainSim simulator only: a limited simulation, no Cisco software. GNS3: not installed, adapter is detection only. CML: not available (x86-64 host and licence). Limits: instant convergence, no timers or transitional states, RIP/EIGRP configuration stored but not computed, no broadcast storms, no multi-area route types.
+ZainSim simulator only: a limited simulation, no Cisco software. GNS3: not installed, adapter is detection only. CML: not available (x86-64 host and licence). Timers run on a simulated clock (STP listening/learning/max age, OSPF adjacency states and dead timer, EIGRP hold, RIP invalid); RIP and EIGRP routes are computed. Limits: no RIP holddown, no EIGRP query/active state, no broadcast storms, no multi-area route types.
 
 ## Tests last run
 | Suite | Result |
