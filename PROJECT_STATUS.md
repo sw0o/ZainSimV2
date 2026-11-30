@@ -1,4 +1,6 @@
-# Project status (2026-11-30, version 1.0.0)
+# Project status (2026-12-01, version 1.0.1)
+
+Current state and open decisions: `STATUS.md`. This file holds counts, test results and limitations.
 
 **Phase:** stages 1-6 done for version 1.0.0. The server on port 3000 was started, stopped and restarted with the .command files.
 
@@ -23,10 +25,10 @@ ZainSim simulator only: a limited simulation, no Cisco software. GNS3: not insta
 | Suite | Result |
 | --- | --- |
 | Content build | 0 errors, 22 warnings (similar wording among retest items) |
-| pytest | 60 passed |
+| pytest | 60 passed (run on 1.0.0; backend unchanged since) |
 | Vitest | 11 passed |
 | TypeScript | no errors |
-| Playwright (Chromium) | 5 passed, no console errors |
+| Playwright (Chromium) | 5 passed on 1.0.1, no console errors |
 | Scripts | install twice, start, second start, check, stop, foreign process untouched, port conflict: as expected |
 
 **Failed tests:** none. **Known blockers:** licensed images for authentic emulation.
