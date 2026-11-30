@@ -167,7 +167,7 @@ export default function Workspace() {
     </header>
     {att.status === 'paused' ? <div className="grid flex-1 place-items-center p-6"><div className="card rise max-w-md p-8 text-center"><Pause className="mx-auto mb-3 text-primary-ink" size={30} /><h1 className="text-xl font-semibold">Paused</h1><p className="mt-2 mb-5 text-sm text-muted">The session clock is stopped. Every answer and lab command is saved.</p><Button size="lg" onClick={resume}><Play size={16} />Resume</Button></div></div>
       : !q ? <div className="p-8"><Loading /></div> : <>
-        <main id="qtop" className="scroll min-h-0 flex-1 overflow-auto"><div className={cx('mx-auto px-5 py-6', practical ? 'h-full max-w-[1680px]' : x.exhibits.length ? 'max-w-[1400px]' : 'max-w-[880px]')} key={x.code}>
+        <main id="qtop" className="scroll min-h-0 flex-1 overflow-auto"><div className={cx('mx-auto px-5 py-6', practical ? 'h-full max-w-[1680px]' : x.exhibits.length ? 'max-w-[1400px]' : 'max-w-[880px]')} key={x.code} data-code={x.code}>
           <div className={cx(practical ? 'grid h-full min-h-[760px] gap-5 xl:grid-cols-[minmax(340px,420px)_1fr]' : x.exhibits.length ? 'grid gap-7 xl:grid-cols-[1.1fr_1fr]' : '')}>
             <div className={cx('min-w-0', practical && 'scroll min-h-0 xl:overflow-auto xl:pr-1')}>
               <div className="mb-3 flex flex-wrap items-center gap-2"><span className="tnum text-sm font-semibold">Question {pos} <span className="font-normal text-muted">of {att.n}</span></span><Badge tone="info">{TYPE[x.type]}</Badge>{!x.official && <Badge>Supplemental</Badge>}{q.locked && <Badge tone="warn">Locked</Badge>}</div>
