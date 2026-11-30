@@ -22,6 +22,7 @@ New extra tasks need human review like the rest of the bank.
 zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
 ## Facts to keep
+- Backup/restore and offline app shell are on branch `claude/project-thread-8ug7yv` (PR), not yet on main. Restore replaces every account and keeps a copy in `data/backups/`.
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
 - Last test runs: pytest 60 passed (1.0.0, backend unchanged since); Vitest 11 and Playwright 5 passed (1.0.1).

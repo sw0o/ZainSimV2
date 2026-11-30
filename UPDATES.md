@@ -1,6 +1,7 @@
 # Updates (newest first)
 
 ## 2026-12-01
+- Cloud branch `claude/project-thread-8ug7yv`: restore from backup (Settings and `manage restore`, safety copy first) and installable app with offline interface shell (service worker caches files only, never API data). pytest 63 passed, Vitest 11 passed, checked in Chromium: download, bad file refused, restore, sign-in again, offline reload shows the "server not running" message. Not checked in Safari. Playwright journey not rerun.
 - Added 97 generated practical tasks (extra pool), each run in the simulator at build time. Not loaded by the app yet. Work paused; push to GitHub waits for zain because the repo is public.
 - Reviewed the 191 conceptual questions against the notes text: no wrong key found, 11 items reworded, 7 page references corrected, doubtful ones listed in `docs/QUESTION_REVIEW.md`. Not independent human validation.
 - zain approved the improvement push and asked for exams of at least 120 mixed tasks that never look alike, and a smoother interface.
