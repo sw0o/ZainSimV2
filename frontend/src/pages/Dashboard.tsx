@@ -17,7 +17,7 @@ export default function Dashboard() {
   return <>
     <Head title={`Welcome, ${me.data?.display_name}`} sub="Assessment 1 covers Jeremy's IT Lab notes, pages 1 to 204."><Button onClick={() => nav('/assessments')}>Go to assessments<ArrowRight size={16} /></Button></Head>
     {x.open.map((a: any) => <div key={a.id} className="card rise mb-5 flex flex-wrap items-center gap-4 border-primary/50 bg-primary-soft p-5"><div className="grid size-11 place-items-center rounded-xl bg-primary text-white"><Play size={20} /></div><div className="min-w-0 flex-1"><div className="font-semibold">{a.title} is in progress</div><div className="text-sm text-ink2">{a.mode === 'exam' ? `Exam Mode, ${clock(Math.max(0, a.deadline_at - Date.now() / 1000))} left. The clock keeps running.` : a.status === 'paused' ? 'Try Mode, paused' : 'Try Mode, session clock running'}</div></div><Button onClick={() => nav(`/attempt/${a.id}`)}>Resume at question {a.current_pos}</Button></div>)}
-    <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+    <div className="cascade grid grid-cols-2 gap-5 lg:grid-cols-4">
       <Card><Stat label="Latest technical score" value={last ? pct(last.technical, 1) : 'None yet'} sub={last ? last.title : 'Complete a trial to see it'} /></Card>
       <Card><Stat label="Latest practical score" value={last ? pct(last.practical, 1) : 'None yet'} sub={best ? `Best technical ${pct(best, 1)}` : undefined} /></Card>
       <Card><Stat label="Active study time" value={dur(x.study_seconds)} sub={`${x.history.length} completed attempt${x.history.length === 1 ? '' : 's'}`} /></Card>

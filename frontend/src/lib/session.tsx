@@ -11,5 +11,5 @@ export const useTheme = () => useContext(Ctx)
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, set] = useState<'dark' | 'light'>(() => (document.documentElement.dataset.theme as any) || 'dark')
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('zainsim-theme', theme) } catch { /* private mode */ } }, [theme])
-  return <Ctx.Provider value={{ theme, toggle: () => set((t) => (t === 'dark' ? 'light' : 'dark')) }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ theme, toggle: () => { const h = document.documentElement; h.classList.add('theme-fade'); setTimeout(() => h.classList.remove('theme-fade'), 400); set((t) => (t === 'dark' ? 'light' : 'dark')) } }}>{children}</Ctx.Provider>
 }

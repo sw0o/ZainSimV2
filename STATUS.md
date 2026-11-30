@@ -12,7 +12,7 @@ zain approved a full improvement push (2026-11-30, project chat). One session wo
 3. Practical retest tasks.
 4. Why-wrong explanations for the remaining options.
 5. Lab engine: timers, STP states over time, RIP and EIGRP computation.
-6. Interface: smoother, Apple liquid-glass style; topology text size, password recovery, Safari, 240-minute sitting, time estimates.
+6. Interface: smoother, Apple liquid-glass style (motion done on branch `claude/project-thread-2cxoyg`, waiting for merge); topology text size, password recovery, Safari, 240-minute sitting, time estimates.
 7. Features that compete with paid products (2-3).
 
 ## In progress
