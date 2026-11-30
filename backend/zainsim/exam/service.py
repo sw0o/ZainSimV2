@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from .. import config
 from ..grading.grade import PRACTICAL, grade, is_complete, is_empty, lab_evidence
 from ..labs.provider import PROVIDERS, SIM
+from . import generator as gen
 from ..netsim.show import fingerprint
 from ..models import (Answer, AnswerRevision, Attempt, AttemptQuestion, AttemptSession, ConfidenceRecord, InteractionEvent, LabDefinition,
                       LabEvent, LabInstance, Question, QuestionScore, QuestionSkill, QuestionVersion, Retest, Trial, TrialQuestion, User)
@@ -41,13 +42,29 @@ def start_trial(db: Session, user: User, trial: Trial, mode: str, nav: str) -> A
     with LOCK:
         if db.scalar(select(Attempt).where(Attempt.user_id == user.id, Attempt.trial_id == trial.id, Attempt.status.in_(OPEN))):
             raise HTTPException(409, "You already have an open attempt on this trial. Resume or submit it first.")
-        tqs = db.scalars(select(TrialQuestion).where(TrialQuestion.trial_id == trial.id).order_by(TrialQuestion.position)).all()
-        if not tqs:
+        if not db.scalar(select(TrialQuestion).where(TrialQuestion.trial_id == trial.id)):
             raise HTTPException(409, "This trial has no validated questions yet.")
-        vers = [_active(db, tq.question_id) for tq in tqs]
-        seen = db.scalar(select(func.count()).select_from(Attempt).where(Attempt.user_id == user.id, Attempt.trial_id == trial.id)) > 0
+        rng = random.Random(secrets.randbits(64))
+        vers = gen.arrange(gen.trial_form(db, user, trial, rng), rng)
+        exp = gen.exposure(db, user)
+        seen = db.scalar(select(func.count()).select_from(Attempt).where(Attempt.user_id == user.id, Attempt.trial_id == trial.id)) > 0 \
+            or any(exp[v.question_id] for v in vers)
         return _create(db, user, vers, kind="trial", mode=mode, nav=nav if mode == "exam" else "free", duration=trial.duration_s,
                        title=f"{trial.title}", trial_id=trial.id, repeat=seen)
+
+
+def start_mixed(db: Session, user: User, mode: str, nav: str) -> Attempt:
+    """A generated exam of at least 120 tasks from the whole bank, different on every attempt."""
+    with LOCK:
+        if db.scalar(select(Attempt).where(Attempt.user_id == user.id, Attempt.kind == "mixed", Attempt.status.in_(OPEN))):
+            raise HTTPException(409, "You already have an open mixed exam. Resume or submit it first.")
+        rng = random.Random(secrets.randbits(64))
+        vers = gen.mixed_form(db, user, rng)
+        if len(vers) < gen.MIN_TASKS:
+            raise HTTPException(409, f"The bank has only {len(vers)} usable tasks; a mixed exam needs {gen.MIN_TASKS}.")
+        seen = gen.exposure(db, user)
+        return _create(db, user, gen.arrange(vers, rng), kind="mixed", mode=mode, nav=nav if mode == "exam" else "free", duration=config.TRIAL_SECONDS,
+                       title="Mixed exam", repeat=any(seen[v.question_id] for v in vers))
 
 
 def _active(db, question_id) -> QuestionVersion:

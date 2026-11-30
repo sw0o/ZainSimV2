@@ -6,6 +6,7 @@ import json
 import sqlite3
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any, Literal
 
@@ -22,6 +23,7 @@ from .auth import service as auth
 from .auth.service import current_user
 from .content.taxonomy import DOMAINS
 from .db import get_db
+from .exam import generator as gen
 from .exam import service as ex
 from .labs.provider import SIM, capabilities
 from .models import (AnswerRevision, Attempt, AttemptQuestion, AttemptScore, BenchmarkResult, InteractionEvent, LabDefinition, LabInstance, Question, QuestionScore,
@@ -116,7 +118,19 @@ def assessments(db: Session = DB, u: User = ME):
         out.append({"id": t.id, "number": t.number, "title": t.title, "duration_s": t.duration_s, "questions": len(qs), "target": 120, "types": types, "difficulty": diffs, "attempts": outs, "best": best,
                     "open": next((a for a in outs if a["status"] in ex.OPEN), None)})
     return {"title": "Assessment 1", "scope": "Jeremy's IT Lab CCNA 200-301 Notes, pages 1-204", "trials": out,
-            "retests": [attempt_out(db, a) for a in db.scalars(select(Attempt).where(Attempt.user_id == u.id, Attempt.kind == "retest").order_by(Attempt.started_at.desc())).all()]}
+            "retests": [attempt_out(db, a) for a in db.scalars(select(Attempt).where(Attempt.user_id == u.id, Attempt.kind == "retest").order_by(Attempt.started_at.desc())).all()],
+            "mixed": mixed_out(db, u)}
+
+
+def mixed_out(db: Session, u: User) -> dict:
+    ats = db.scalars(select(Attempt).where(Attempt.user_id == u.id, Attempt.kind == "mixed").order_by(Attempt.started_at.desc())).all()
+    for a in ats:
+        ex.expire_if_due(db, a)
+    outs = [attempt_out(db, a) for a in ats]
+    bank = Counter(t for t, in db.execute(select(QuestionVersion.type).join(Question, Question.id == QuestionVersion.question_id)
+                                          .where(QuestionVersion.active.is_(True), Question.pool.in_(("trial", "retest", "extra")))).all())
+    return {"questions": gen.MIN_TASKS, "duration_s": config.TRIAL_SECONDS, "types": dict(gen.blueprint(db)), "bank": dict(bank), "attempts": outs,
+            "open": next((a for a in outs if a["status"] in ex.OPEN), None)}
 
 
 class Start(BaseModel):
@@ -131,6 +145,16 @@ def start(b: Start, db: Session = DB, u: User = ME):
     if not t:
         raise HTTPException(404, "Trial not found.")
     return attempt_out(db, ex.start_trial(db, u, t, b.mode, b.nav_policy))
+
+
+class MixedIn(BaseModel):
+    mode: Literal["try", "exam"]
+    nav_policy: Literal["free", "forward"] = "free"
+
+
+@r.post("/mixed", status_code=201)
+def mixed(b: MixedIn, db: Session = DB, u: User = ME):
+    return attempt_out(db, ex.start_mixed(db, u, b.mode, b.nav_policy))
 
 
 class RetestIn(BaseModel):
