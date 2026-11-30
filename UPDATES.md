@@ -1,6 +1,8 @@
 # Updates (newest first)
 
 ## 2026-12-01
+- Reviewed the 191 conceptual questions against the notes text: no wrong key found, 11 items reworded, 7 page references corrected, doubtful ones listed in `docs/QUESTION_REVIEW.md`. Not independent human validation.
+- zain approved the improvement push and asked for exams of at least 120 mixed tasks that never look alike, and a smoother interface.
 - zain asked for files that let the chat be cleared without losing anything. Added `CLAUDE.md`, `STATUS.md` and `UPDATES.md`.
 - zain asked what can be improved. Reviewed the bank and gave seven items (in `STATUS.md`). No choice yet.
 
