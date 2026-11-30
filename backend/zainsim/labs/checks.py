@@ -71,7 +71,7 @@ def _(net, c):
 def _(net, c):
     v = net.devices[c["device"]].vlans.get(c["vid"])
     ok = v is not None and not v.shutdown and (c.get("name") is None or v.name.lower() == c["name"].lower())
-    return ok, f"{c['device']} VLAN {c["vid"]}: {v.name if v else 'missing'}"
+    return ok, f"{c['device']} VLAN {c['vid']}: {v.name if v else 'missing'}"
 
 
 @kind("route")

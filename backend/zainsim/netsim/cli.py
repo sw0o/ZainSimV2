@@ -718,7 +718,7 @@ def _(s, no, v):
     sw_only(s)
     ids = vlan_list(v)
     if any(1002 <= i <= 1005 for i in ids) or (no and 1 in ids):
-        raise CliError("%Default VLAN %s may not be %s." % (v, "deleted" if no else "created"))
+        raise CliError(f"%Default VLAN {v} may not be {'deleted' if no else 'created'}.")
     for i in ids:
         if no:
             s.d.vlans.pop(i, None)

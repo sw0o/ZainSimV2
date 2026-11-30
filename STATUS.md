@@ -24,6 +24,7 @@ zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/Zai
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
+- CI: `.github/workflows/ci.yml` checks every pull request (see `TESTING.md`). pytest 2521 passed, Playwright 5 passed on 2026-12-01 in a cloud container.
 - Last test runs: pytest 60 passed (1.0.0, backend unchanged since); Vitest 11 and Playwright 5 passed (1.0.1).
 - Reference PDF: `~/Desktop/CCNA 200-301 Notes - Jeremys IT Lab.pdf`, scope pages 1-204.
 - Screenshots of 1.0.1: `e2e/shots-v1.0.1/`.
