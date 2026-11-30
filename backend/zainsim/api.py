@@ -1,21 +1,22 @@
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
 import json
-import sqlite3
 import tempfile
 import time
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
+from . import backup as bk
 from . import config
 from .analytics import engine as an
 from .auth import service as auth
@@ -52,18 +53,67 @@ def status(db: Session = DB, u: User = ME):
 
 @r.get("/system/backup")
 def backup(u: User = ME):
-    if not config.DB_URL.startswith("sqlite:///"):
-        raise HTTPException(409, "Backup download is available for SQLite only.")
+    try:
+        bk.live_path()
+    except bk.BackupError as e:
+        raise HTTPException(409, str(e))
     tmp = Path(tempfile.mkstemp(suffix=".db")[1])
-    src = sqlite3.connect(config.DB_URL.removeprefix("sqlite:///"))
-    dst = sqlite3.connect(tmp)
-    src.backup(dst)
-    # A downloaded copy must not carry live sign-in tokens.
-    dst.execute("DELETE FROM auth_sessions")
-    dst.commit()
-    dst.close()
-    src.close()
+    bk.snapshot(tmp)  # A downloaded copy never carries live sign-in tokens.
     return FileResponse(tmp, filename=time.strftime("zainsim-backup-%Y%m%d-%H%M%S.db"), background=BackgroundTask(tmp.unlink))
+
+
+@r.get("/system/backups")
+def backups(u: User = ME):
+    """Safety copies kept on this Mac (pre-restore and pre-install)."""
+    return {"folder": str(bk.backups_dir()), "files": bk.list_backups()}
+
+
+async def _upload(request: Request) -> Path:
+    n = int(request.headers.get("content-length") or 0)
+    if n > bk.MAX_BYTES:
+        raise HTTPException(413, "The file is larger than 512 MB.")
+    tmp = Path(tempfile.mkstemp(suffix=".db")[1])
+    size = 0
+    with tmp.open("wb") as f:
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > bk.MAX_BYTES:
+                f.close()
+                tmp.unlink(missing_ok=True)
+                raise HTTPException(413, "The file is larger than 512 MB.")
+            f.write(chunk)
+    if not size:
+        tmp.unlink(missing_ok=True)
+        raise HTTPException(400, "No file was sent.")
+    return tmp
+
+
+@r.post("/system/restore/check")
+async def restore_check(request: Request, u: User = ME):
+    """Inspect an uploaded backup without changing anything."""
+    tmp = await _upload(request)
+    try:
+        return await asyncio.to_thread(bk.inspect, tmp)
+    except bk.BackupError as e:
+        raise HTTPException(422, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+@r.post("/system/restore")
+async def restore(request: Request, resp: Response, u: User = ME):
+    """Replace the whole database with an uploaded backup. Everyone is signed out."""
+    if request.headers.get("x-zainsim-confirm") != "restore":
+        raise HTTPException(400, "Restore must be confirmed.")
+    tmp = await _upload(request)
+    try:
+        info = await asyncio.to_thread(bk.restore, tmp)
+    except bk.BackupError as e:
+        raise HTTPException(422, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+    resp.delete_cookie(config.COOKIE, path="/")
+    return info
 
 
 # ---------------------------------------------------------------- auth
