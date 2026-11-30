@@ -1,4 +1,4 @@
-import { AlertCircle, ChevronLeft, ChevronRight, CloudOff, Flag, HelpCircle, Lightbulb, ListChecks, Loader2, Pause, Play, Send, ShieldCheck, Timer, X } from 'lucide-react'
+import { AlertCircle, ChevronLeft, ChevronRight, CloudOff, Flag, LayoutGrid, HelpCircle, Lightbulb, ListChecks, Loader2, Pause, Play, Send, ShieldCheck, Timer, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import Exhibits from '../components/Exhibit'
@@ -9,6 +9,7 @@ import Dnd from '../components/questions/Dnd'
 import Dropdown from '../components/questions/Dropdown'
 import { Badge, Button, cx, ErrorState, Loading, Modal, Notice, Rich, useToast } from '../components/ui'
 import { api, ApiError, uid } from '../lib/api'
+import { incomplete, reviewSet } from '../lib/cert'
 import { clock, pages, PRACTICAL, TYPE } from '../lib/format'
 
 type Save = 'saved' | 'saving' | 'offline'
@@ -87,6 +88,9 @@ export default function Workspace() {
   const [busy, setBusy] = useState(false)
   const [hint, setHint] = useState('')
   const [fb, setFb] = useState<any>(null)
+  // Certification simulation: the end-of-exam review screen and the active review loop (positions to step through).
+  const [screen, setScreen] = useState(false)
+  const [loop, setLoop] = useState<number[] | null>(null)
   const pos = q?.pos ?? null
   const closed = useCallback((e: unknown) => {
     if (e instanceof ApiError && e.status === 409 && /closed/.test(e.message) && !/Forward/.test(e.message)) { toast('info', 'This attempt has been closed.'); nav(`/results/${id}`, { replace: true }) } else toast('err', (e as Error).message)
@@ -137,10 +141,16 @@ export default function Workspace() {
   const check = async () => { setBusy(true); try { await auto.settle(); const r = await api(`/attempts/${id}/q/${pos}/check`, { method: 'POST' }); setFb(r); if (r.locked) { setQ((x: any) => ({ ...x, locked: true })); patch({ locked: true }) } setAtt((a: any) => ({ ...a, assisted: true })) } catch (e) { toast('err', (e as Error).message) } finally { setBusy(false) } }
   const getHint = async () => { try { const r = await api(`/attempts/${id}/q/${pos}/hint`, { method: 'POST' }); setHint(r.hint); setAtt((a: any) => ({ ...a, assisted: true })) } catch (e) { toast('err', (e as Error).message) } }
   const forward = att?.nav_policy === 'forward'
+  const cert = att?.nav_policy === 'cert'
+  useEffect(() => { if (!cert) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', h); return () => removeEventListener('beforeunload', h) }, [cert])
+  const toScreen = async () => { try { await auto.settle(); await send(pos) } catch (e) { closed(e) } setLoop(null); setScreen(true) }
+  const fromScreen = async (p: number, set: number[] | null) => { setLoop(set); setScreen(false); await go(p) }
+  const nextInLoop = loop && pos ? loop.find((p) => p > pos) : undefined
+  const reachedEnd = !!att?.items.at(-1)?.visited
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (!e.altKey || e.metaKey || e.ctrlKey || !q) return
-      if (e.code === 'KeyN') { e.preventDefault(); void go(pos + 1) } else if (e.code === 'KeyP' && !forward) { e.preventDefault(); void go(pos - 1) } else if (e.code === 'KeyF') { e.preventDefault(); st({ flagged: !q.flagged }) } else if (e.code === 'KeyU') { e.preventDefault(); st({ not_sure: !q.not_sure }) }
+      if (e.code === 'KeyN') { e.preventDefault(); void go(pos + 1) } else if (e.code === 'KeyP' && !forward) { e.preventDefault(); void go(pos - 1) } else if (e.code === 'KeyF') { e.preventDefault(); st({ flagged: !q.flagged }) } else if (e.code === 'KeyU' && !cert) { e.preventDefault(); st({ not_sure: !q.not_sure }) }
     }
     addEventListener('keydown', h); return () => removeEventListener('keydown', h)
   })
@@ -155,17 +165,19 @@ export default function Workspace() {
 
   return <div className="flex h-full flex-col">
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
-      <button onClick={async () => { await auto.settle(); await send(pos); nav('/assessments') }} aria-label="Leave to assessments" className="rounded-lg"><Logo size={30} /></button>
-      <div className="min-w-0"><div className="text-sm leading-5 font-semibold">{att.title}</div><div className="flex items-center gap-1.5 text-xs text-muted">{exam ? 'Exam Mode' : 'Try Mode'}{forward && ', forward only'}{att.assisted && <Badge tone="warn">Assisted</Badge>}</div></div>
+      {cert ? <Logo size={30} /> : <button onClick={async () => { await auto.settle(); await send(pos); nav('/assessments') }} aria-label="Leave to assessments" className="rounded-lg"><Logo size={30} /></button>}
+      <div className="min-w-0"><div className="text-sm leading-5 font-semibold">{att.title}</div><div className="flex items-center gap-1.5 text-xs text-muted">{cert ? 'Certification simulation, ZainSim practice' : exam ? 'Exam Mode' : 'Try Mode'}{forward && ', forward only'}{att.assisted && <Badge tone="warn">Assisted</Badge>}</div></div>
       <div className="hidden min-w-36 flex-1 items-center gap-3 md:flex"><div className="h-1.5 max-w-64 flex-1 rounded-full bg-inset" role="progressbar" aria-valuenow={counts.done} aria-valuemax={att.n} aria-label="Answered"><div className="h-1.5 rounded-full bg-primary transition-[width]" style={{ width: `${(100 * counts.done) / att.n}%` }} /></div><span className="tnum text-[13px] text-muted">{counts.done}/{att.n} answered</span></div>
       <span className="flex-1 md:hidden" />
       <span className="flex items-center gap-1.5 text-[13px] text-muted" aria-live="polite" data-testid="save-state">{auto.state === 'saving' ? <><Loader2 size={14} className="animate-spin" />Saving</> : auto.state === 'offline' ? <><CloudOff size={14} className="text-err" />Not saved, retrying</> : <><ShieldCheck size={14} className="text-ok" />Saved</>}</span>
       <div className={cx('tnum flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[15px] font-semibold', low ? 'border-err/50 bg-err-soft text-err' : 'border-line bg-inset')} role="timer" aria-label="Time left"><Timer size={15} />{left < 0 && !exam ? '+' + clock(-left) : clock(left)}</div>
       {!exam && att.status === 'active' && <Button size="sm" variant="subtle" onClick={pause}><Pause size={14} />Pause</Button>}
-      <Button size="sm" variant="subtle" onClick={() => setModal('nav')}><ListChecks size={15} />Questions</Button>
-      <Button size="sm" onClick={() => setModal('submit')}><Send size={14} />Submit</Button>
+      {cert ? !screen && reachedEnd && <Button size="sm" variant="subtle" onClick={toScreen}><LayoutGrid size={15} />Review screen</Button> : <>
+        <Button size="sm" variant="subtle" onClick={() => setModal('nav')}><ListChecks size={15} />Questions</Button>
+        <Button size="sm" onClick={() => setModal('submit')}><Send size={14} />Submit</Button></>}
     </header>
-    {att.status === 'paused' ? <div className="grid flex-1 place-items-center p-6"><div className="card rise max-w-md p-8 text-center"><Pause className="mx-auto mb-3 text-primary-ink" size={30} /><h1 className="text-xl font-semibold">Paused</h1><p className="mt-2 mb-5 text-sm text-muted">The session clock is stopped. Every answer and lab command is saved.</p><Button size="lg" onClick={resume}><Play size={16} />Resume</Button></div></div>
+    {cert && screen ? <ReviewScreen items={att.items} n={att.n} open={(p, set) => void fromScreen(p, set)} end={() => setModal('submit')} />
+      : att.status === 'paused' ? <div className="grid flex-1 place-items-center p-6"><div className="card rise max-w-md p-8 text-center"><Pause className="mx-auto mb-3 text-primary-ink" size={30} /><h1 className="text-xl font-semibold">Paused</h1><p className="mt-2 mb-5 text-sm text-muted">The session clock is stopped. Every answer and lab command is saved.</p><Button size="lg" onClick={resume}><Play size={16} />Resume</Button></div></div>
       : !q ? <div className="p-8"><Loading /></div> : <>
         <main id="qtop" className="scroll min-h-0 flex-1 overflow-auto"><div className={cx('mx-auto px-5 py-6', practical ? 'h-full max-w-[1680px]' : x.exhibits.length ? 'max-w-[1400px]' : 'max-w-[880px]')} key={x.code} data-code={x.code}>
           <div className={cx(practical ? 'grid h-full min-h-[760px] gap-5 xl:grid-cols-[minmax(340px,420px)_1fr]' : x.exhibits.length ? 'grid gap-7 xl:grid-cols-[1.1fr_1fr]' : '')}>
@@ -182,20 +194,23 @@ export default function Workspace() {
             {practical && <LabConsole key={x.code} base={`/attempts/${id}/q/${pos}/lab`} topo={x.body.topology} disabled={common.locked} onActivity={labActivity} />}
           </div></div></main>
         <footer className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-4 py-2.5">
+          {cert ? <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm font-medium select-none hover:bg-raised" title="Alt+F"><input type="checkbox" className="size-4 accent-[var(--warn)]" checked={!!q.flagged} onChange={() => st({ flagged: !q.flagged })} />Mark for review{q.flagged && <Flag size={14} className="fill-warn text-warn" />}</label> : <>
           <Button size="sm" variant={q.flagged ? 'outline' : 'ghost'} aria-pressed={q.flagged} onClick={() => st({ flagged: !q.flagged })} title="Alt+F"><Flag size={15} className={q.flagged ? 'fill-warn text-warn' : ''} />{q.flagged ? 'Flagged' : 'Flag'}</Button>
           <Button size="sm" variant={q.not_sure ? 'outline' : 'ghost'} aria-pressed={q.not_sure} onClick={() => st({ not_sure: !q.not_sure })} title="Alt+U"><HelpCircle size={15} className={q.not_sure ? 'text-warn' : ''} />Not sure</Button>
-          <div className="ml-2 flex items-center gap-1" role="radiogroup" aria-label="Confidence from 1 (guess) to 5 (certain)"><span className="mr-1 hidden text-[13px] text-muted sm:inline">Confidence</span>{[1, 2, 3, 4, 5].map((c) => <button key={c} role="radio" aria-checked={q.confidence === c} aria-label={`Confidence ${c} of 5`} onClick={() => st({ confidence: c })} className={cx('tnum size-8 rounded-md border text-[13px] font-semibold', q.confidence === c ? 'border-primary bg-primary text-white' : 'border-line text-muted hover:border-line2 hover:text-ink')}>{c}</button>)}</div>
+          <div className="ml-2 flex items-center gap-1" role="radiogroup" aria-label="Confidence from 1 (guess) to 5 (certain)"><span className="mr-1 hidden text-[13px] text-muted sm:inline">Confidence</span>{[1, 2, 3, 4, 5].map((c) => <button key={c} role="radio" aria-checked={q.confidence === c} aria-label={`Confidence ${c} of 5`} onClick={() => st({ confidence: c })} className={cx('tnum size-8 rounded-md border text-[13px] font-semibold', q.confidence === c ? 'border-primary bg-primary text-white' : 'border-line text-muted hover:border-line2 hover:text-ink')}>{c}</button>)}</div></>}
           <span className="flex-1" />
           {!exam && <><Button size="sm" variant="ghost" onClick={getHint} disabled={!!hint}><Lightbulb size={15} />Hint</Button><Button size="sm" variant="ghost" onClick={check} loading={busy} disabled={q.locked}><AlertCircle size={15} />Check</Button></>}
           {!forward && <Button variant="subtle" onClick={() => go(pos - 1)} disabled={pos === 1 || busy} title="Alt+P"><ChevronLeft size={16} />Previous</Button>}
-          {pos < att.n ? <Button onClick={() => go(pos + 1)} disabled={busy} title="Alt+N">{forward ? 'Submit and continue' : 'Next'}<ChevronRight size={16} /></Button> : <Button onClick={() => setModal('submit')}>Finish<Send size={15} /></Button>}
+          {cert && loop && <span className="tnum text-[13px] text-muted">Reviewing {loop.indexOf(pos) + 1} of {loop.length}</span>}
+          {cert && (loop || pos === att.n) ? nextInLoop ? <Button onClick={() => go(nextInLoop)} disabled={busy}>Next<ChevronRight size={16} /></Button> : <Button onClick={toScreen} disabled={busy}><LayoutGrid size={15} />Review screen</Button>
+            : pos < att.n ? <Button onClick={() => go(pos + 1)} disabled={busy} title="Alt+N">{forward ? 'Submit and continue' : 'Next'}<ChevronRight size={16} /></Button> : <Button onClick={() => setModal('submit')}>Finish<Send size={15} /></Button>}
         </footer></>}
     <Modal wide open={modal === 'nav'} onClose={() => setModal(null)} title="Questions">
       <div className="mb-4 flex flex-wrap gap-4 text-[13px] text-muted"><span>{counts.done} answered</span><span>{att.n - counts.done} unanswered</span><span>{counts.flag} flagged</span><span>{counts.ns} not sure</span>{forward && <span className="text-warn">Forward-only: earlier questions are closed.</span>}</div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2">{att.items.map((i: any) => <button key={i.pos} disabled={forward && i.pos !== pos && i.pos !== pos + 1} onClick={() => { setModal(null); void go(i.pos) }} title={TYPE[i.type]} aria-label={`Question ${i.pos}, ${TYPE[i.type]}, ${i.answered ? (i.complete ? 'answered' : 'partly answered') : 'unanswered'}${i.flagged ? ', flagged' : ''}${i.not_sure ? ', not sure' : ''}`} className={cx('tnum relative h-11 rounded-lg border text-sm font-medium disabled:opacity-40', i.pos === pos ? 'border-primary-ink ring-2 ring-primary-ink' : 'border-line', i.answered ? (i.complete ? 'bg-primary text-white' : 'bg-primary-soft text-ink') : 'bg-raised text-ink2')}>{i.pos}{i.flagged && <Flag size={11} className="absolute top-1 right-1 fill-warn text-warn" />}{i.not_sure && <HelpCircle size={11} className="absolute right-1 bottom-1 text-warn" />}{PRACTICAL.includes(i.type) && <span className="absolute bottom-1 left-1.5 size-1.5 rounded-full bg-teal" />}</button>)}</div>
       <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted"><span className="flex items-center gap-1.5"><i className="size-3 rounded bg-primary" />Answered</span><span className="flex items-center gap-1.5"><i className="size-3 rounded border border-line bg-primary-soft" />Partly answered</span><span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-teal" />Practical task</span></div>
     </Modal>
-    <Modal open={modal === 'submit'} onClose={() => setModal(null)} title="Submit this attempt?" footer={<><Button variant="ghost" onClick={() => setModal(null)}><X size={15} />Keep working</Button><Button onClick={submit} loading={busy}>Submit attempt</Button></>}>
+    <Modal open={modal === 'submit'} onClose={() => setModal(null)} title={cert ? 'End the exam?' : 'Submit this attempt?'} footer={<><Button variant="ghost" onClick={() => setModal(null)}><X size={15} />{cert ? 'Back to review' : 'Keep working'}</Button><Button onClick={submit} loading={busy}>{cert ? 'End exam' : 'Submit attempt'}</Button></>}>
       <p className="text-ink2">You answered {counts.done} of {att.n}. {att.n - counts.done > 0 && <strong className="text-warn">{att.n - counts.done} unanswered questions score zero.</strong>} {counts.flag > 0 && `${counts.flag} are flagged.`}</p><p className="mt-3 text-sm text-muted">After submission the attempt is graded and can no longer be changed.</p></Modal>
   </div>
 }
@@ -213,4 +228,27 @@ function Practical({ x, val, change, locked, exam, fb }: any) {
     {x.type === 'config' && <p className="text-[13px] text-muted">Work directly in the device consoles. The grader reads the resulting network state, so any valid configuration is accepted.</p>}
     <section className="card p-4"><h2 className="mb-1 text-sm font-semibold">Validation status</h2>{exam ? <p className="text-[13px] text-muted">Hidden in Exam Mode. Every requirement is validated when you submit.</p> : fb?.evidence ? <><p className="mb-2 text-sm">Current score {Math.round(fb.score * 100)}%</p><ul className="space-y-1.5 text-[13px]">{fb.evidence.checks.map((c: any) => <li key={c.id} className="flex gap-2"><span className={c.passed ? 'text-ok' : 'text-err'}>{c.passed ? 'Pass' : 'Fail'}</span><span className="text-ink2">{c.desc}</span></li>)}{fb.evidence.verify?.map((c: any, i: number) => <li key={'v' + i} className="flex gap-2"><span className={c.passed ? 'text-ok' : 'text-err'}>{c.passed ? 'Pass' : 'Fail'}</span><span className="text-ink2">Verification: {c.desc}</span></li>)}</ul></> : <p className="text-[13px] text-muted">Select Check to validate the current network state. This marks the attempt as assisted.</p>}</section>
   </div>
+}
+/** Certification simulation review screen: every item with its status, and loops through all, incomplete or marked items. */
+function ReviewScreen({ items, n, open, end }: { items: any[]; n: number; open: (p: number, set: number[] | null) => void; end: () => void }) {
+  const inc = reviewSet(items, 'incomplete'), fl = reviewSet(items, 'flagged')
+  return <main className="scroll min-h-0 flex-1 overflow-auto" data-testid="review-screen"><div className="mx-auto max-w-[1100px] px-6 py-6">
+    <h1 className="text-xl font-semibold">Review screen</h1>
+    <p className="mt-1.5 max-w-3xl text-sm text-ink2">The exam clock is still running. Select an item to return to it, or review a group of items in order. When you end the review, the exam ends and cannot be reopened.</p>
+    <div className="mt-4 flex flex-wrap gap-4 text-[13px] text-muted"><span className="tnum">{n - inc.length} complete</span><span className={cx('tnum', inc.length > 0 && 'font-medium text-warn')}>{inc.length} incomplete</span><span className="tnum">{fl.length} marked for review</span></div>
+    <div className="card mt-4 overflow-hidden"><table className="w-full text-sm"><thead className="bg-inset"><tr className="text-left text-muted"><th className="px-4 py-2 font-medium">Item</th><th className="px-4 py-2 font-medium">Status</th><th className="px-4 py-2 font-medium">Marked</th><th className="px-4 py-2 font-medium">Item</th><th className="px-4 py-2 font-medium">Status</th><th className="px-4 py-2 font-medium">Marked</th></tr></thead>
+      <tbody>{Array.from({ length: Math.ceil(items.length / 2) }, (_, r) => <tr key={r} className="border-t border-line">{[items[r], items[r + Math.ceil(items.length / 2)]].map((i, k) => i ? <Cells key={k} i={i} open={() => open(i.pos, null)} /> : <td key={k} colSpan={3} />)}</tr>)}</tbody></table></div>
+    <div className="sticky bottom-0 mt-5 flex flex-wrap items-center gap-2 border-t border-line bg-bg/95 py-3 backdrop-blur">
+      <Button variant="subtle" onClick={() => open(1, reviewSet(items, 'all'))}>Review all</Button>
+      <Button variant="subtle" onClick={() => open(inc[0], inc)} disabled={!inc.length}>Review incomplete ({inc.length})</Button>
+      <Button variant="subtle" onClick={() => open(fl[0], fl)} disabled={!fl.length}>Review marked ({fl.length})</Button>
+      <span className="flex-1" />
+      <Button onClick={end}><Send size={15} />End review</Button>
+    </div>
+  </div></main>
+}
+function Cells({ i, open }: { i: any; open: () => void }) {
+  return <><td className="px-4 py-1.5"><button onClick={open} className="tnum font-medium text-primary-ink hover:underline" aria-label={`Go to item ${i.pos}`}>Item {i.pos}</button> <span className="text-xs text-muted">{TYPE[i.type]}</span></td>
+    <td className="px-4 py-1.5">{incomplete(i) ? <span className="font-medium text-warn">{i.visited ? 'Incomplete' : 'Unseen'}</span> : <span className="text-ink2">Complete</span>}</td>
+    <td className="px-4 py-1.5">{i.flagged ? <Flag size={14} className="fill-warn text-warn" aria-label="Marked for review" /> : null}</td></>
 }

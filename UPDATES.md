@@ -4,6 +4,8 @@
 - Queue item 5 (lab engine) done on a branch, PR open: simulated clock; STP listening/learning/max age (50 s indirect, 30 s direct, PortFast and Rapid PVST+ immediate), `spanning-tree vlan X forward-time/max-age/hello-time`; OSPF adjacency states while forming and dead timer; RIP (v1/v2, hop count, split horizon, auto-summary, passive, default origination, invalid timer) and EIGRP (composite metric, FD/RD, successors, feasible successors, variance, hold timer, goodbye) computed; new shows `show ip eigrp neighbors/topology/interfaces`, `show ip rip database`, `show ip route rip/eigrp`. Grading uses the settled state. pytest 78 passed; content build 0 errors, bank unchanged. Interface not looked at.
 ## 2026-11-30 (cloud thread, branch claude/project-thread-7xudez)
 - Exam generation: trial attempts are reordered every time and repeats swap seen single-choice and practical tasks for unseen ones of the same skill; new 120-task Mixed exam from the whole bank, unseen first. Extra practical pool now loaded. pytest 65 passed.
+## 2026-11-30 (cloud thread)
+- Added the Certification simulation mode zain asked for (Pearson VUE style practice sitting). pytest 61, Vitest 14, Playwright 6 passed; review screen and score report screenshots checked by eye (`e2e/screenshots/50-53`).
 
 ## 2026-12-01
 - CI added (branch `claude/project-thread-y2mibp`): GitHub Actions runs lint, bank rebuild, pytest on Python 3.11 and 3.13, Vitest, typecheck, build and Playwright on every pull request. New tests found and fixed two bugs: `vlan 1002` / `no vlan 1` crashed the simulator, and `labs/checks.py` did not parse on Python 3.11. pytest now 2521 passed.

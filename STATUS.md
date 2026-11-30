@@ -28,6 +28,9 @@ GitHub repo sw0o/ZainSimV2 now holds the code (zain pushed main on 2026-11-30); 
 Done: printable study report per finished attempt at `/api/attempts/{id}/report.html` (JSON at `report.json`), code in `backend/zainsim/report/`. Results page has "Study report" and "PDF" buttons; PDF = browser print dialog, no new dependency. Tests: `backend/tests/test_report.py` (6). Screenshots: `e2e/shots-report/`.
 Next if wanted: a cross-attempt progress report.
 
+## Certification simulation (branch claude/project-thread-cz8q7i)
+Third start option "Certification sim" beside Exam Mode and Try Mode (desktop only). Stored as mode `exam` + nav_policy `cert`: one non-pausable clock, no exit button, Mark for review, review screen after the last item (review all / incomplete / marked, End review ends the exam), score report 300-1000 with practice pass mark 825 (not an official Cisco figure) and three blueprint sections. Code: `frontend/src/lib/cert.ts`, `components/ScoreReport.tsx`, `pages/Workspace.tsx`. Waiting on PR review.
+
 ## Facts to keep
 - Backup/restore and offline app shell are on branch `claude/project-thread-8ug7yv` (PR), not yet on main. Restore replaces every account and keeps a copy in `data/backups/`.
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.

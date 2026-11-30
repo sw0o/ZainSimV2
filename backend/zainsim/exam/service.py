@@ -49,6 +49,8 @@ def start_trial(db: Session, user: User, trial: Trial, mode: str, nav: str) -> A
         exp = gen.exposure(db, user)
         seen = db.scalar(select(func.count()).select_from(Attempt).where(Attempt.user_id == user.id, Attempt.trial_id == trial.id)) > 0 \
             or any(exp[v.question_id] for v in vers)
+        if nav == "cert" and mode != "exam":
+            raise HTTPException(422, "The certification simulation always runs under Exam Mode rules.")
         return _create(db, user, vers, kind="trial", mode=mode, nav=nav if mode == "exam" else "free", duration=trial.duration_s,
                        title=f"{trial.title}", trial_id=trial.id, repeat=seen)
 

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Calibration, Domains, Segments, Times } from '../components/charts'
 import { Head } from '../components/Layout'
+import ScoreReport from '../components/ScoreReport'
 import { SkillCard } from '../components/SkillCard'
 import { Badge, Bar, Button, Card, cx, ErrorState, Loading, Notice, Seg, Stat, useToast } from '../components/ui'
 import { api } from '../lib/api'
@@ -24,8 +25,9 @@ export default function Results() {
   const weak = d.data.skills_this_attempt.filter((s: any) => s.adjusted != null && s.adjusted < 0.85 && s.observations > 0).sort((x: any, y: any) => x.adjusted - y.adjusted)
   const retest = async () => { setBusy(true); try { const r = await api('/retests', { body: { skills: weak.slice(0, 6).map((s: any) => s.code), size: 12, source_attempt_id: a.id } }); nav(`/attempt/${r.id}`) } catch (e) { toast('err', (e as Error).message) } finally { setBusy(false) } }
   return <>
-    <Head title={`${a.title} results`} sub={<>{a.mode === 'exam' ? 'Exam Mode' : 'Try Mode'}{a.nav_policy === 'forward' && ', forward only'}, finished {date(a.submitted_at)}{a.status === 'expired' && ' when the time expired'}. Scoring version {d.data.scoring_version}.</>}>
+    <Head title={`${a.title} results`} sub={<>{a.nav_policy === 'cert' ? 'Certification simulation' : a.mode === 'exam' ? 'Exam Mode' : 'Try Mode'}{a.nav_policy === 'forward' && ', forward only'}, finished {date(a.submitted_at)}{a.status === 'expired' && ' when the time expired'}. Scoring version {d.data.scoring_version}.</>}>
       <div className="flex flex-wrap gap-2"><a href={`/api/attempts/${id}/report.html`} target="_blank" rel="noopener" title="Open a printable study report" className="inline-flex h-10 items-center gap-2 rounded-[9px] border border-line2 px-4 text-sm font-medium hover:bg-raised"><FileText size={15} />Study report</a><a href={`/api/attempts/${id}/report.html?print=1`} target="_blank" rel="noopener" title="Open the study report and save it as PDF from the print dialog" className="inline-flex h-10 items-center gap-2 rounded-[9px] border border-line2 px-4 text-sm font-medium hover:bg-raised"><Download size={15} />PDF</a><a href={`/api/attempts/${id}/export.json`} download className="inline-flex h-10 items-center gap-2 rounded-[9px] border border-line2 px-4 text-sm font-medium hover:bg-raised"><Download size={15} />JSON</a><a href={`/api/attempts/${id}/export.csv`} download className="inline-flex h-10 items-center gap-2 rounded-[9px] border border-line2 px-4 text-sm font-medium hover:bg-raised"><Download size={15} />CSV</a><Button onClick={() => nav(`/review/${id}/1`)}>Review questions</Button></div></Head>
+    {a.nav_policy === 'cert' && <ScoreReport a={a} n={n} />}
     {!a.independent && <div className="mb-5"><Notice tone="warn">This attempt does not count for independent mastery: <strong>{a.independence_reason}</strong>.</Notice></div>}
     <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
       <Card><div className="grid grid-cols-2 gap-6 sm:grid-cols-3"><Stat label="Technical score" value={pct(n.technical, 1)} sub="Weighted by category" /><Stat label="Practical score" value={pct(n.practical, 1)} sub="Config, troubleshooting, labs" /><Stat label="Fully correct" value={`${n.fully_correct}/${n.n}`} sub={`${n.answered} answered`} /><Stat label="Hard questions" value={pct(n.hard_accuracy, 1)} /><Stat label="Active time" value={dur(n.active_seconds)} sub={`Elapsed ${dur(n.elapsed_seconds)}`} /><Stat label="Time efficiency" value={n.efficiency.ratio == null ? 'n/a' : `${n.efficiency.ratio.toFixed(2)}x`} sub="Expected over active time. Never affects the score." /></div>
