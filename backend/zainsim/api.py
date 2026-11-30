@@ -122,7 +122,8 @@ def assessments(db: Session = DB, u: User = ME):
 class Start(BaseModel):
     trial_id: int
     mode: Literal["try", "exam"]
-    nav_policy: Literal["free", "forward"] = "free"
+    # "cert" is the certification simulation: Exam Mode rules plus mark-for-review, an end-of-exam review screen and a scaled score report.
+    nav_policy: Literal["free", "forward", "cert"] = "free"
 
 
 @r.post("/attempts", status_code=201)

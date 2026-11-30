@@ -212,3 +212,24 @@ def test_export_and_backup(user, db, tmp_path):
     con = sqlite3.connect(f)
     assert con.execute("select count(*) from attempts").fetchone()[0] >= 1
     assert con.execute("select count(*) from auth_sessions").fetchone()[0] == 0
+
+
+def test_certification_simulation_rules(user, db):
+    t = next(t for t in user.get("/api/assessments").json()["trials"] if t["number"] == 1)
+    assert user.post("/api/attempts", json={"trial_id": t["id"], "mode": "try", "nav_policy": "cert"}).status_code == 422
+    a = start(user, 1, "exam", "cert")
+    at = user.get(f"/api/attempts/{a}").json()
+    assert at["mode"] == "exam" and at["nav_policy"] == "cert" and at["deadline_at"] - at["started_at"] == t["duration_s"]
+    assert user.post(f"/api/attempts/{a}/pause").status_code == 409
+    opn(user, a, 1)
+    assert user.post(f"/api/attempts/{a}/q/1/hint").status_code == 403
+    assert user.post(f"/api/attempts/{a}/q/1/check").status_code == 403
+    # Free movement in both directions, so flagged items can be revisited before the end.
+    assert user.post(f"/api/attempts/{a}/q/1/state", json={"flagged": True}).status_code == 200
+    opn(user, a, 5)
+    opn(user, a, 1)
+    assert [i["flagged"] for i in user.get(f"/api/attempts/{a}").json()["items"]][0]
+    shift_deadline(db, a, -1)
+    assert user.get(f"/api/attempts/{a}").json()["status"] == "expired"
+    r = user.get(f"/api/attempts/{a}/results").json()
+    assert r["attempt"]["nav_policy"] == "cert" and r["questions"][0]["flagged"]

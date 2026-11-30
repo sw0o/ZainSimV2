@@ -117,7 +117,7 @@ class Attempt(Base):
     trial_id: Mapped[int | None] = FK("trials.id", nullable=True)
     kind: Mapped[str] = mapped_column(String(12))  # trial | retest
     mode: Mapped[str] = mapped_column(String(8))  # try | exam
-    nav_policy: Mapped[str] = mapped_column(String(12))  # free | forward
+    nav_policy: Mapped[str] = mapped_column(String(12))  # free | forward | cert
     seed: Mapped[str] = mapped_column(String(32))
     status: Mapped[str] = mapped_column(String(12), index=True)  # active | paused | submitted | expired
     started_at: Mapped[float] = mapped_column(Float)
