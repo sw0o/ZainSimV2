@@ -27,7 +27,7 @@ export default function ScoreReport({ a, n }: { a: any; n: any }) {
         </dl>
         <div className="mt-6" aria-hidden>
           <div className="relative h-3 rounded-full bg-inset"><div className={cx('h-3 rounded-full', pass ? 'bg-ok' : 'bg-err')} style={{ width: mark(score) }} /><div className="absolute -top-1 h-5 w-0.5 bg-ink" style={{ left: mark(CERT_PASS) }} /></div>
-          <div className="tnum mt-1.5 flex justify-between text-xs text-muted"><span>{CERT_MIN}</span><span>Passing {CERT_PASS}</span><span>{CERT_MAX}</span></div>
+          <div className="tnum relative mt-1.5 h-4 text-xs text-muted"><span className="absolute left-0">{CERT_MIN}</span><span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: mark(CERT_PASS) }}>Passing {CERT_PASS}</span><span className="absolute right-0">{CERT_MAX}</span></div>
         </div>
       </div>
       <div>

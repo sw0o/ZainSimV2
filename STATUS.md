@@ -21,6 +21,9 @@ Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show the
 New extra tasks need human review like the rest of the bank.
 zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
+## Certification simulation (branch claude/project-thread-cz8q7i)
+Third start option "Certification sim" beside Exam Mode and Try Mode (desktop only). Stored as mode `exam` + nav_policy `cert`: one non-pausable clock, no exit button, Mark for review, review screen after the last item (review all / incomplete / marked, End review ends the exam), score report 300-1000 with practice pass mark 825 (not an official Cisco figure) and three blueprint sections. Code: `frontend/src/lib/cert.ts`, `components/ScoreReport.tsx`, `pages/Workspace.tsx`. Waiting on PR review.
+
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.

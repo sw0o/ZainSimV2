@@ -1,5 +1,8 @@
 # Updates (newest first)
 
+## 2026-11-30 (cloud thread)
+- Added the Certification simulation mode zain asked for (Pearson VUE style practice sitting). pytest 61, Vitest 14, Playwright 6 passed; review screen and score report screenshots checked by eye (`e2e/screenshots/50-53`).
+
 ## 2026-12-01
 - Added 97 generated practical tasks (extra pool), each run in the simulator at build time. Not loaded by the app yet. Work paused; push to GitHub waits for zain because the repo is public.
 - Reviewed the 191 conceptual questions against the notes text: no wrong key found, 11 items reworded, 7 page references corrected, doubtful ones listed in `docs/QUESTION_REVIEW.md`. Not independent human validation.
