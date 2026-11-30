@@ -12,6 +12,7 @@ from . import config
 from .api import r
 from .db import SessionLocal
 from .exam.service import sweep
+from .report.routes import r as report_routes
 
 log = logging.getLogger("zainsim")
 
@@ -55,6 +56,7 @@ async def guard(request: Request, call_next):
 
 
 app.include_router(r)
+app.include_router(report_routes)
 
 
 @app.get("/{path:path}", include_in_schema=False)
