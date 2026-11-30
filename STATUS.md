@@ -16,10 +16,12 @@ zain approved a full improvement push (2026-11-30, project chat). One session wo
 7. Features that compete with paid products (2-3).
 
 ## In progress
-Item 2, paused at commit 2dc013e. Done: `content/authoring/extra_lab.py` builds 97 practical tasks (52 config, 36 troubleshoot, 9 labs) into `content/bank/extra.json`; build 0 errors.
-Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show these tasks; (b) write knowledge items for the extra pool; (c) exam generator: at least 120 tasks, unseen first, few per `verification.family`; (d) let retests use the practical extra tasks. pytest not rerun after the change to the `saved` check in `labs/checks.py`.
+Item 2. Done (cloud branch `claude/project-thread-7xudez`, PR on GitHub, not merged yet):
+(a) `seed.py` loads `extra.json` as pool `extra`; (c) `backend/zainsim/exam/generator.py`: every trial attempt is reordered per attempt (practical tasks spread out, few same-domain neighbours); on a repeat, seen single-choice and practical tasks are swapped for unseen ones of the same skill (retest and extra pools); new **Mixed exam** (`POST /api/mixed`, card on Assessments) builds 120 tasks from the whole bank with the trial blueprint, unseen first, at most 1 task per `verification.family`. Mixed exams are not independent trial evidence.
+Still open: (b) more knowledge items (multi, dnd, dropdown, exhibit have no substitutes, so on a trial repeat those 50 stay the same tasks in a new order); (d) let retests use the practical extra tasks.
+pytest 65 passed, Vitest 11 passed on the branch (2026-11-30). Playwright not rerun. One screenshot of the Assessments page checked.
 New extra tasks need human review like the rest of the bank.
-zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
+GitHub repo sw0o/ZainSimV2 now holds the code (zain pushed main on 2026-11-30); parallel cloud threads work on branches there.
 
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
