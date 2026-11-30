@@ -1,7 +1,7 @@
-import { Background, BaseEdge, Controls, EdgeLabelRenderer, Handle, Position, ReactFlow, type EdgeProps, type NodeProps } from '@xyflow/react'
+import { Background, BaseEdge, Controls, EdgeLabelRenderer, Handle, Position, ReactFlow, type ReactFlowInstance, type EdgeProps, type NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { Laptop, Layers, Router, Server, Network as SwitchIcon } from 'lucide-react'
-import { memo, useMemo, type ReactNode } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cx } from './ui'
 
 export type Topo = { devices: Record<string, { kind: string; x: number; y: number; ip?: string; gw?: string }>; links: string[][] }
@@ -29,12 +29,13 @@ function Wire({ id, sourceX: sx, sourceY: sy, targetX: tx, targetY: ty, data }: 
   const ax = sx + nx * o, ay = sy + ny * o, bx = tx + nx * o, by = ty + ny * o
   const at = (t: number) => ({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t })
   const k = Math.min(0.4, 58 / len)
-  const steep = Math.abs(bx - ax) < Math.abs(by - ay) * 0.3 ? 27 : 0
+  const steep = Math.abs(bx - ax) < Math.abs(by - ay) * 0.2 ? 34 : Math.abs(bx - ax) < Math.abs(by - ay) ? Math.sign((bx - ax) * (by - ay)) * 22 : 0
   const color = d.up === false ? 'var(--err)' : d.up === true ? 'var(--ok)' : 'var(--line2)'
   const lab = (p: { x: number; y: number }, t: string) => <div style={{ position: 'absolute', transform: `translate(-50%,-50%) translate(${p.x + steep}px,${p.y}px)` }} className="rounded bg-bg px-1 font-mono text-[10px] text-ink2">{t}</div>
   return <><BaseEdge id={id} path={`M ${ax} ${ay} L ${bx} ${by}`} style={{ stroke: color, strokeWidth: 2, strokeDasharray: d.up === false ? '5 4' : undefined }} />
     {!d.hide && <EdgeLabelRenderer>{lab(at(k), d.ai)}{lab(at(1 - k), d.bi)}</EdgeLabelRenderer>}</>
 }
+const FIT = { padding: 0.12, maxZoom: 1.5 }
 const nodeTypes = { dev: Dev, spot: Spot }
 const edgeTypes = { wire: Wire }
 const nice = (s: string) => s.replace(/^([gfes])(\d)/i, (_, a, n) => a.toUpperCase() + n)
@@ -62,8 +63,23 @@ export default function Topology({ topo, height = 320, active, onPick, links, sp
       return { id: 'e' + i, source: a, target: b, type: 'wire', focusable: false, data: { ai: nice(ai), bi: nice(bi), up, hide: !!spots, offset: (k - (g.length - 1) / 2) * 26 * (a < b ? 1 : -1) } }
     })
   }, [topo, links, spots])
-  return <div style={{ height }} className="w-full rounded-[10px] border border-line bg-inset" role="group" aria-label={label}>
-    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} fitView fitViewOptions={{ padding: 0.25, maxZoom: 1.15 }} minZoom={0.3} maxZoom={2.5} nodesConnectable={false} elementsSelectable={!!onPick} preventScrolling={false} zoomOnScroll={false}
+  const box = useRef<HTMLDivElement>(null)
+  const [rf, setRf] = useState<ReactFlowInstance<any, any> | null>(null)
+  // Fit only once the panel has a real size, and again whenever that size changes (dialogs, resizing).
+  useEffect(() => {
+    if (!rf || !box.current) return
+    let frame = 0
+    const all = Object.values(devices), PAD = 22
+    const x0 = Math.min(...all.map((d) => d.x)) - 50, x1 = Math.max(...all.map((d) => d.x)) + 50, y0 = Math.min(...all.map((d) => d.y)) - 27, y1 = Math.max(...all.map((d) => d.y)) + (all.some((d) => d.ip) ? 66 : 50)
+    const view = (w: number, h: number) => { const zoom = Math.max(0.3, Math.min(1.5, (w - 2 * PAD) / (x1 - x0), (h - 2 * PAD) / (y1 - y0))); return { zoom, x: w / 2 - (zoom * (x0 + x1)) / 2, y: h / 2 - (zoom * (y0 + y1)) / 2 } }
+    const fit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => requestAnimationFrame(() => { if (box.current && box.current.clientHeight > 40) void rf.setViewport(view(box.current.clientWidth, box.current.clientHeight)) })) }
+    const ro = new ResizeObserver(fit)
+    ro.observe(box.current)
+    const late = setTimeout(fit, 250)
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); clearTimeout(late) }
+  }, [rf, devices])
+  return <div ref={box} style={{ height }} className="w-full rounded-[10px] border border-line bg-inset" role="group" aria-label={label}>
+    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onInit={setRf} fitView fitViewOptions={FIT} minZoom={0.3} maxZoom={2.5} nodesConnectable={false} elementsSelectable={!!onPick} preventScrolling={false} zoomOnScroll={false}
       onNodeClick={(_, n) => n.type === 'dev' && onPick?.(n.id)} panOnDrag={!spots}><Background color="var(--line)" gap={22} size={1} />{!spots && <Controls showInteractive={false} />}</ReactFlow>
   </div>
 }

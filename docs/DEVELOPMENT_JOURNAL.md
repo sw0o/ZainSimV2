@@ -24,3 +24,6 @@
 - 191 of 360 trial tasks are conceptual and reviewed only by their author.
 - STP path cost for EtherChannel follows a simplified table.
 - Answer timestamps made offline show the time of arrival.
+
+## 2026-11-30, later
+The enlarged exhibit was broken in 1.0.0 although the browser test passed: the test only took a screenshot, and that screenshot had not been looked at. Cause: the view was fitted before the dialog had a size. Now fitted on every size change, and asserted.

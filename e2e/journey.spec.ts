@@ -14,6 +14,12 @@ async function register(p: Page, name: string) {
   await p.getByRole('button', { name: 'Create account', exact: true }).click()
   await expect(p.getByRole('heading', { name: /Welcome/ })).toBeVisible()
 }
+/** Every device must be drawn fully inside its topology panel and be readable. */
+async function inside(panel: any) {
+  const b = (await panel.boundingBox())!, nodes = await panel.locator('.react-flow__node-dev').all()
+  expect(nodes.length).toBeGreaterThan(0)
+  for (const n of nodes) { const r = (await n.boundingBox())!; expect(r.x).toBeGreaterThanOrEqual(b.x); expect(r.y).toBeGreaterThanOrEqual(b.y); expect(r.x + r.width).toBeLessThanOrEqual(b.x + b.width); expect(r.y + r.height).toBeLessThanOrEqual(b.y + b.height); expect(r.width).toBeGreaterThan(45) }
+}
 const saved = (p: Page) => expect(p.getByTestId('save-state')).toHaveText('Saved')
 async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible() }
 async function term(p: Page, dev: string, lines: string[]) {
@@ -75,11 +81,12 @@ test('full journey: registration to results', async ({ page: p }) => {
   // exhibit with enlargement
   n = first('exhibit', (x) => x.exhibits.some((e: any) => e.kind === 'topology')); q = bank[n - 1]; await goto(p, n)
   for (const c of q.key.correct) await p.getByText(opt(q, c), { exact: true }).click()
-  await saved(p); await shot(p, '11-exhibit'); await p.getByRole('button', { name: /Enlarge/ }).first().click(); await p.waitForTimeout(400); await shot(p, '12-exhibit-large'); await p.keyboard.press('Escape')
+  await saved(p); await p.waitForTimeout(600); await inside(p.locator('.react-flow').first()); await shot(p, '11-exhibit'); await p.getByRole('button', { name: /Enlarge/ }).first().click(); await p.waitForTimeout(800); await shot(p, '12-exhibit-large'); await inside(p.locator('dialog[open] .react-flow')); await p.keyboard.press('Escape')
   // configuration, troubleshooting and full lab through the terminal
   for (const ty of ['config', 'troubleshoot', 'lab']) {
     n = first(ty); q = bank[n - 1]; await goto(p, n)
     await expect(p.getByTestId('terminal')).toBeVisible()
+    await p.waitForTimeout(600); await inside(p.locator('.react-flow'))
     if (ty === 'troubleshoot') { await shot(p, '13-troubleshoot-start'); await p.getByText(q.body.causes.find((c: any) => c.id === q.key.cause).text.replace(/`/g, ''), { exact: true }).click(); await p.getByLabel('Explain the fault').fill('Found in the trunk output.') }
     for (const [dev, lines] of q.key.reference) {
       const kind = q.key.topology.devices[dev].kind, pre = kind === 'pc' ? [] : /^(show|ping|trace|clear)/.test(lines[0]) ? ['end', 'enable'] : ['end', 'enable', 'configure terminal']
