@@ -21,7 +21,7 @@ async function inside(panel: any) {
   for (const n of nodes) { const r = (await n.boundingBox())!; expect(r.x).toBeGreaterThanOrEqual(b.x); expect(r.y).toBeGreaterThanOrEqual(b.y); expect(r.x + r.width).toBeLessThanOrEqual(b.x + b.width); expect(r.y + r.height).toBeLessThanOrEqual(b.y + b.height); expect(r.width).toBeGreaterThan(45) }
 }
 const saved = (p: Page) => expect(p.getByTestId('save-state')).toHaveText('Saved')
-async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible() }
+async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`, { exact: true })).toBeVisible() }
 async function term(p: Page, dev: string, lines: string[]) {
   await p.getByRole('tab', { name: dev, exact: true }).click()
   await p.waitForTimeout(250)
@@ -76,7 +76,7 @@ test('full journey: registration to results', async ({ page: p }) => {
   await saved(p); await shot(p, '09-dnd-order')
   // labels on a topology: select a role, then the port
   n = first('dnd', (x) => x.body.spots); q = bank[n - 1]; await goto(p, n)
-  for (const [i, t] of Object.entries(q.key.map)) { const lab = q.body.targets.find((x: any) => x.id === t).text, sp = q.body.items.find((x: any) => x.id === i).text; const chip = p.getByRole('button', { name: lab, exact: true }); if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click(); await p.getByRole('button', { name: new RegExp(`^${sp}: `) }).click() }
+  for (const [i, t] of Object.entries(q.key.map)) { const lab = q.body.targets.find((x: any) => x.id === t).text, sp = q.body.items.find((x: any) => x.id === i).text; const chip = p.getByRole('button', { name: lab, exact: true }); if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click(); await p.getByRole('button', { name: new RegExp(`^Port ${sp}: `) }).click() }
   await saved(p); await shot(p, '10-dnd-label')
   // exhibit with enlargement
   n = first('exhibit', (x) => x.exhibits.some((e: any) => e.kind === 'topology')); q = bank[n - 1]; await goto(p, n)
@@ -117,12 +117,12 @@ test('full journey: registration to results', async ({ page: p }) => {
 test('try mode: hint, check, pause, resume, retest and sign in again', async ({ page: p }) => {
   watch(p); await register(p, 'learner2')
   await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click()
-  await expect(p.getByText('Question 1 of 120')).toBeVisible()
+  await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible()
   const n = bank.findIndex((q: any) => q.type === 'single') + 1, q = bank[n - 1]; await goto(p, n)
   await p.getByRole('button', { name: 'Hint' }).click(); await expect(p.getByText('Assisted')).toBeVisible()
-  await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await p.getByRole('button', { name: 'Check' }).click(); await expect(p.getByText('Correct.')).toBeVisible(); await shot(p, '30-try-check')
+  await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await p.getByRole('button', { name: 'Check' }).click(); await expect(p.getByText('Correct.', { exact: true })).toBeVisible(); await shot(p, '30-try-check')
   await p.getByRole('button', { name: 'Pause' }).click(); await expect(p.getByRole('heading', { name: 'Paused' })).toBeVisible(); await shot(p, '31-paused')
-  await p.getByRole('button', { name: 'Resume' }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible()
+  await p.getByRole('button', { name: 'Resume' }).click(); await expect(p.getByText(`Question ${n} of 120`, { exact: true })).toBeVisible()
   await p.getByRole('button', { name: 'Submit', exact: true }).click(); await p.getByRole('button', { name: 'Submit attempt' }).click()
   await expect(p.getByText('does not count for independent mastery')).toBeVisible()
   await p.goto('/skills'); await p.getByLabel('Select VLSM for retest').check(); await p.getByRole('button', { name: /Retest 1 selected/ }).click(); await expect(p.getByText('Targeted retest')).toBeVisible()
@@ -142,7 +142,7 @@ test('autosave survives a lost connection', async ({ page: p, context }) => {
 test('forward-only exam', async ({ page: p }) => {
   await register(p, 'learner4'); await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Exam Mode' }).nth(1).click(); await p.getByRole('radio', { name: 'Forward only' }).click(); await p.getByRole('button', { name: 'Start exam' }).click()
   await expect(p.getByRole('button', { name: 'Previous' })).toHaveCount(0)
-  await p.getByRole('button', { name: 'Submit and continue' }).click(); await expect(p.getByText('Question 2 of 120')).toBeVisible()
+  await p.getByRole('button', { name: 'Submit and continue' }).click(); await expect(p.getByText('Question 2 of 120', { exact: true })).toBeVisible()
   await p.getByRole('button', { name: 'Questions' }).click(); await expect(p.getByRole('button', { name: /^Question 1,/ })).toBeDisabled()
 })
 
@@ -150,7 +150,7 @@ test('layout: themes, sizes, no horizontal overflow', async ({ page: p }) => {
   watch(p); await register(p, 'learner5')
   for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]]) { await p.setViewportSize({ width: w, height: h }); for (const u of ['/', '/assessments', '/skills', '/benchmarks', '/labs', '/settings']) { await p.goto(u); await p.waitForTimeout(350); const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(over, `${u} at ${w}`).toBeLessThanOrEqual(0); if (w === 390 || w === 768) await shot(p, `40-${w}-${u.slice(1) || 'home'}`) } }
   await p.setViewportSize({ width: 1440, height: 900 }); await p.goto('/'); await p.getByRole('button', { name: 'Use light theme' }).click(); await p.goto('/assessments'); await p.waitForTimeout(400); await shot(p, '41-light-assessments')
-  await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click(); await expect(p.getByText('Question 1 of 120')).toBeVisible()
+  await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click(); await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible()
   await goto(p, bank.findIndex((q: any) => q.type === 'lab') + 1); await p.waitForTimeout(900); await shot(p, '42-light-lab')
   await goto(p, bank.findIndex((q: any) => q.type === 'exhibit') + 1); await p.waitForTimeout(500); await shot(p, '43-light-exhibit')
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); await shot(p, '44-mobile-exam')

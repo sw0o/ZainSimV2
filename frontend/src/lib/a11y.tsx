@@ -11,15 +11,19 @@ export const useAnnounce = () => useContext(Ctx)
 
 export function Announcer({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState({ polite: '', assertive: '' })
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
   const say = useCallback<Say>((text, urgency = 'polite') => {
-    clearTimeout(timer.current)
+    clearTimeout(timers.current[urgency])
     setMsg((m) => ({ ...m, [urgency]: '' }))
-    timer.current = setTimeout(() => setMsg((m) => ({ ...m, [urgency]: text })), 60)
+    timers.current[urgency] = setTimeout(() => {
+      setMsg((m) => ({ ...m, [urgency]: text }))
+      // Clear later so stale text is not found again when a reader browses the page.
+      timers.current[urgency] = setTimeout(() => setMsg((m) => (m[urgency] === text ? { ...m, [urgency]: '' } : m)), 7000)
+    }, 60)
   }, [])
   return <Ctx.Provider value={say}>{children}
-    <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="announce-polite">{msg.polite}</div>
-    <div className="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-testid="announce-assertive">{msg.assertive}</div>
+    <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="announce-polite">{msg.polite}</div>
+    <div className="sr-only" aria-live="assertive" aria-atomic="true" data-testid="announce-assertive">{msg.assertive}</div>
   </Ctx.Provider>
 }
 
