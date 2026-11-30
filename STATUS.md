@@ -24,6 +24,7 @@ New extra tasks need human review like the rest of the bank.
 GitHub repo sw0o/ZainSimV2 now holds the code (zain pushed main on 2026-11-30); parallel cloud threads work on branches there.
 
 ## Facts to keep
+- Backup/restore and offline app shell are on branch `claude/project-thread-8ug7yv` (PR), not yet on main. Restore replaces every account and keeps a copy in `data/backups/`.
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
 - CI: `.github/workflows/ci.yml` checks every pull request (see `TESTING.md`). pytest 2521 passed, Playwright 5 passed on 2026-12-01 in a cloud container.

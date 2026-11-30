@@ -9,6 +9,7 @@ import { ErrorState, Loading, ToastHost } from './components/ui'
 import './index.css'
 import { ThemeProvider, useMe } from './lib/session'
 import Login from './pages/Login'
+import { registerServiceWorker } from './pwa/register'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Assessments = lazy(() => import('./pages/Assessments'))
@@ -34,3 +35,4 @@ function App() {
 }
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 createRoot(document.getElementById('root')!).render(<StrictMode><QueryClientProvider client={qc}><ThemeProvider><ToastHost><BrowserRouter><App /></BrowserRouter></ToastHost></ThemeProvider></QueryClientProvider></StrictMode>)
+registerServiceWorker()

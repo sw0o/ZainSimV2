@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import mimetypes
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -14,6 +15,7 @@ from .db import SessionLocal
 from .exam.service import sweep
 
 log = logging.getLogger("zainsim")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
 @contextlib.asynccontextmanager
@@ -63,7 +65,7 @@ def spa(path: str):
         return JSONResponse({"detail": "Not found."}, 404)
     f = (config.DIST / path).resolve()
     if path and f.is_file() and f.is_relative_to(config.DIST.resolve()):
-        h = {"Cache-Control": "public, max-age=31536000, immutable"} if path.startswith("assets/") else {}
+        h = {"Cache-Control": "public, max-age=31536000, immutable"} if path.startswith("assets/") else {"Cache-Control": "no-cache"} if path in ("sw.js", "manifest.webmanifest") else {}
         return FileResponse(f, headers=h)
     idx = config.DIST / "index.html"
     if not idx.exists():
