@@ -47,13 +47,14 @@ def closed_attempts(db: Session, user_id: int) -> list[Attempt]:
 
 
 def independent_rows(rows: list[dict], exposures: dict[int, int] | None = None) -> list[dict]:
-    """First exposure of each question, answered without hint or check."""
+    """First exposure of each question, answered, without hint or check. An unanswered item
+    is not evidence about knowledge (it still scores zero in the attempt)."""
     seen, out = set(), []
     for r in rows:
         if r["qid"] in seen:
             continue
         seen.add(r["qid"])
-        if not r["assisted"]:
+        if not r["assisted"] and r["answered"]:
             out.append(r)
     return out
 
@@ -149,7 +150,7 @@ def skills_single(rows: list[dict]) -> list[dict]:
     for r in rows:
         for s in r["skills"]:
             by[s].append(r)
-    return [skill_report(c, [r for r in by[c] if not r["assisted"]], by[c]) for c in S if by[c]]
+    return [skill_report(c, [r for r in by[c] if not r["assisted"] and r["answered"]], by[c]) for c in S if by[c]]
 
 
 # ------------------------------------------------------------------ analysis of one attempt

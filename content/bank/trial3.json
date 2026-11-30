@@ -6114,7 +6114,7 @@
   ],
   "objective": "2.1",
   "official": true,
-  "stem": "A router-on-a-stick serves VLANs 10 and 20 over one Gigabit link. Two hosts in different VLANs exchange data at a high rate. Why can the throughput in one direction not use the full link in each direction twice?",
+  "stem": "A router-on-a-stick serves VLANs 10 and 20 over one Gigabit link. Two hosts in different VLANs exchange data at a high rate. Why do they reach less throughput than with one router port per VLAN?",
   "exhibits": [],
   "body": {
    "options": [

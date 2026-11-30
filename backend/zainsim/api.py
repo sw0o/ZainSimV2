@@ -438,9 +438,10 @@ def dashboard(db: Session = DB, u: User = ME):
         doms.append({"domain": d, "name": nm, "n": n, "mastery": round(100 * sum(s["adjusted"] * s["observations"] for s in ss) / n, 1) if n else None})
     study = sum(ms or 0 for ms in db.scalars(select(func.sum(AttemptQuestion.active_ms)).join(Attempt, Attempt.id == AttemptQuestion.attempt_id).where(Attempt.user_id == u.id)).all()) / 1000
     bank = db.scalar(select(func.count()).select_from(QuestionVersion).join(Question, Question.id == QuestionVersion.question_id).where(QuestionVersion.active.is_(True), Question.pool == "trial"))
+    by_code = sum(v["method"] != "author-reviewed" for v in db.scalars(select(QuestionVersion.verification).join(Question, Question.id == QuestionVersion.question_id).where(QuestionVersion.active.is_(True), Question.pool == "trial")))
     lab = {}
     for s in sk:
         for x in s["labels"]:
             lab[x] = lab.get(x, 0) + 1
     return {"open": [a for a in outs if a["status"] in ex.OPEN], "history": [a for a in outs if a["status"] not in ex.OPEN][:20], "study_seconds": round(study), "weak": weak, "domains": doms, "labels": lab,
-            "bank": {"validated": bank, "target": 360}, "cross_trial": an.cross_trial(db, u.id)}
+            "bank": {"tasks": bank, "target": 360, "by_code": by_code}, "cross_trial": an.cross_trial(db, u.id)}

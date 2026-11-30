@@ -456,3 +456,11 @@ def ospf_database(net: Network, d: Device) -> str:
         for dn, i in sorted(drs):
             o.append(f"{net.ifc(dn, i).ip:<16}{[r for r, x in rids.items() if x == dn][0]:<16}104")
     return "\n".join(o)
+
+
+def fingerprint(d: Device) -> str:
+    """Configuration identity of a device: used to tell real changes from navigation."""
+    if d.kind == "pc":
+        f = next(iter(d.interfaces.values()))
+        return f"{f.ip}/{f.plen} {d.default_gateway}"
+    return running_config(d)

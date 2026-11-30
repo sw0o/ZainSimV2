@@ -17,6 +17,7 @@ from zainsim.grading.grade import grade, lab_evidence  # noqa: E402
 from zainsim.labs.checks import run_checks  # noqa: E402
 from zainsim.netsim.cli import Session  # noqa: E402
 from zainsim.netsim.engine import Network  # noqa: E402
+from zainsim.netsim.show import fingerprint  # noqa: E402
 
 MODULES = ["t1_choice", "t1_tasks", "t1_labs", "t2_choice", "t2_tasks", "t2_labs", "t3_choice", "t3_tasks", "t3_labs", "retest"]
 TYPES = {"single": 52, "multi": 15, "dnd": 12, "dropdown": 9, "exhibit": 14, "config": 8, "troubleshoot": 7, "lab": 3}
@@ -35,10 +36,11 @@ def play(net, script):
                 s.execute("configure terminal")
         for ln in lines:
             net.ensure()
+            before = fingerprint(net.devices[dev])
             out = s.execute(ln)
             if out.startswith("%") and not re.match(r"%(LINK|Warning)|% (Access VLAN|OSPF: (Ref|Reload))", out) or "rejected" in out:
                 raise AssertionError(f"{dev}: {ln!r} -> {out}")
-            log.append({"device": dev, "line": ln, "output": out, "changed": net.dirty})
+            log.append({"device": dev, "line": ln, "output": out, "changed": fingerprint(net.devices[dev]) != before})
             net.ensure()
     return log
 

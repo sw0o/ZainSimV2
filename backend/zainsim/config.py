@@ -13,5 +13,3 @@ SCORING_VERSION = "1.0.0"
 TRIAL_SECONDS = 240 * 60
 SESSION_DAYS = 30
 COOKIE = "zainsim_session"
-# Test-only hook: lets the automated suite shorten exam duration. Never set by the launch scripts.
-TEST_MODE = os.environ.get("ZAINSIM_TEST") == "1"

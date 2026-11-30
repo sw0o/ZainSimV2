@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from .. import config
 from ..grading.grade import PRACTICAL, grade, is_complete, is_empty, lab_evidence
 from ..labs.provider import PROVIDERS, SIM
+from ..netsim.show import fingerprint
 from ..models import (Answer, AnswerRevision, Attempt, AttemptQuestion, AttemptSession, ConfidenceRecord, InteractionEvent, LabDefinition,
                       LabEvent, LabInstance, Question, QuestionScore, QuestionSkill, QuestionVersion, Retest, Trial, TrialQuestion, User)
 
@@ -418,8 +419,9 @@ def lab_exec(db: Session, li: LabInstance, device: str, line: str, at: Attempt |
             raise HTTPException(404, "Unknown device.")
         line = line[:500]
         net.ensure()
+        before = fingerprint(net.devices[device])
         out = SIM.execute(k, device, line)
-        changed = net.dirty
+        changed = fingerprint(net.devices[device]) != before
         if line.strip():
             db.add(LabEvent(instance_id=li.id, epoch=li.epoch, type="command", device=device, line=line, output=out["output"][:20000], changed=changed, at=now()))
             if at is not None:

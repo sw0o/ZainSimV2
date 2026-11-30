@@ -1,0 +1,36 @@
+import '@fontsource-variable/inter'
+import '@fontsource-variable/jetbrains-mono'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, StrictMode, Suspense } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import Layout from './components/Layout'
+import { ErrorState, Loading, ToastHost } from './components/ui'
+import './index.css'
+import { ThemeProvider, useMe } from './lib/session'
+import Login from './pages/Login'
+
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Assessments = lazy(() => import('./pages/Assessments'))
+const Workspace = lazy(() => import('./pages/Workspace'))
+const Results = lazy(() => import('./pages/Results'))
+const Review = lazy(() => import('./pages/Review'))
+const Skills = lazy(() => import('./pages/Skills'))
+const Benchmarks = lazy(() => import('./pages/Benchmarks'))
+const Labs = lazy(() => import('./pages/Labs'))
+const Settings = lazy(() => import('./pages/Settings'))
+
+function App() {
+  const me = useMe()
+  if (me.isPending) return <div className="grid h-full place-items-center text-muted">Starting ZainSim…</div>
+  if (me.isError) return <div className="mx-auto mt-24 max-w-lg"><ErrorState error={new Error('The ZainSim server is not responding. Run Start-ZainSim.command and try again.')} retry={() => me.refetch()} /></div>
+  if (!me.data) return <Login />
+  return <Suspense fallback={<div className="p-8"><Loading /></div>}><Routes>
+    <Route path="/attempt/:id" element={<Workspace />} />
+    <Route element={<Layout />}>
+      <Route path="/" element={<Dashboard />} /><Route path="/assessments" element={<Assessments />} /><Route path="/results/:id" element={<Results />} /><Route path="/review/:id/:pos" element={<Review />} />
+      <Route path="/skills" element={<Skills />} /><Route path="/benchmarks" element={<Benchmarks />} /><Route path="/labs" element={<Labs />} /><Route path="/settings" element={<Settings />} />
+    </Route><Route path="*" element={<Navigate to="/" replace />} /></Routes></Suspense>
+}
+const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
+createRoot(document.getElementById('root')!).render(<StrictMode><QueryClientProvider client={qc}><ThemeProvider><ToastHost><BrowserRouter><App /></BrowserRouter></ToastHost></ThemeProvider></QueryClientProvider></StrictMode>)
