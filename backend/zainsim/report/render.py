@@ -35,7 +35,7 @@ def dur(s) -> str:
     if s < 60:
         return f"{s} s"
     h, m = divmod(round(s / 60), 60)
-    return f"{h} h {m} min" if h else f"{m} min"
+    return (f"{h} h {m} min" if m else f"{h} h") if h else f"{m} min"
 
 
 def when(t) -> str:
@@ -290,7 +290,7 @@ h1{font-size:22px;line-height:1.2;margin:2px 0 0;letter-spacing:-.01em}h2{font-s
 .kv{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .sub{font-size:10.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}.checks li{display:flex;gap:6px;font-size:12px}.ck{font-weight:700;width:12px}
-.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.ref-d{font-size:11px;font-weight:600;margin-bottom:2px}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.ref-d{font-size:11px;font-weight:600;margin-bottom:2px}
 pre.cli,code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 pre.cli{margin:0;background:#0f172a;color:#e2e8f0;font-size:10.5px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
 pre.cli b{color:#86efac;font-weight:600}.exh{margin-bottom:10px}

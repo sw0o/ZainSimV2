@@ -21,6 +21,10 @@ Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show the
 New extra tasks need human review like the rest of the bank.
 zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
+## Study report (branch claude/project-thread-zbhhqv, cloud thread)
+Done: printable study report per finished attempt at `/api/attempts/{id}/report.html` (JSON at `report.json`), code in `backend/zainsim/report/`. Results page has "Study report" and "PDF" buttons; PDF = browser print dialog, no new dependency. Tests: `backend/tests/test_report.py` (6). Screenshots: `e2e/shots-report/`.
+Next if wanted: a cross-attempt progress report.
+
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
