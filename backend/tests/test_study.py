@@ -30,11 +30,16 @@ def test_schedule_leitner_rules():
 
 
 def _answer_first(c, db, a, n, right):
-    for p in range(1, n + 1):
+    """Answer the first n non-practical tasks (forms are shuffled per attempt, so positions vary)."""
+    done = 0
+    for p in range(1, 121):
+        if done == n:
+            break
         q = opn(c, a, p)
         v = key_of(db, q["question"]["code"])
         if v.type in ("config", "troubleshoot", "lab"):
             continue
+        done += 1
         val = right_value(v)
         if not right:
             val = {"selected": []} if "selected" in val else None
