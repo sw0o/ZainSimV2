@@ -9,6 +9,7 @@ import Dropdown from '../components/questions/Dropdown'
 import Topology from '../components/Topology'
 import { Badge, Button, Card, cx, ErrorState, Loading, Notice, Rich, Stat } from '../components/ui'
 import { api } from '../lib/api'
+import { usePageTitle } from '../lib/a11y'
 import { clock, describe, eventName, pages, TYPE } from '../lib/format'
 
 function detail(q: any, e: any) {
@@ -24,6 +25,7 @@ export default function Review() {
   const { id = '', pos = '1' } = useParams(), nav = useNavigate(), n = Number(pos)
   const d = useQuery({ queryKey: ['review', id, pos], queryFn: () => api(`/attempts/${id}/review/${pos}`) })
   const [step, setStep] = useState<number | null>(null)
+  usePageTitle(`Review question ${pos}`)
   useEffect(() => setStep(null), [id, pos])
   const N = d.data?.events.length ?? 0
   useEffect(() => { if (step == null || step >= N - 1) return; const t = setTimeout(() => setStep((s) => (s ?? 0) + 1), 900); return () => clearTimeout(t) }, [step, N])
