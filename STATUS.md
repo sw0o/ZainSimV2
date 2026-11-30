@@ -21,6 +21,16 @@ Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show the
 New extra tasks need human review like the rest of the bank.
 zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
+## Desktop app (installer)
+ZainSim can be built as a normal desktop app: a window with its own icon, no Terminal and no .command files. Code in `desktop/`.
+- What it is: PyInstaller bundles Python, the server, the question bank and the built interface; `desktop/launcher.py` starts the server on a free local port and opens a native window (pywebview: WebKit on macOS, Edge WebView2 on Windows). Closing the window stops it.
+- Data: `~/Library/Application Support/ZainSim` (macOS), `%APPDATA%\ZainSim` (Windows). On first start it copies `~/Desktop/ZainSim/data/zainsim.db` if present (copy, not move). A copy of the database is kept in `backups/last-start.db` at each start; log in `zainsim.log`.
+- Build on the Mac: `bash desktop/build-mac.sh` gives `dist/ZainSim-<version>-arm64.dmg`. Open it, drag ZainSim to Applications. Built on the same Mac it opens normally.
+- Build on Windows: `powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1` (needs Python 3.11+, Node 20+, Inno Setup 6) gives `dist\ZainSim-Setup-<version>.exe`.
+- Build without a Mac or PC: GitHub, Actions tab, "Desktop installers", Run workflow (or push a tag `v1.0.1`). Download from the run's Artifacts. A downloaded app is not signed by Apple or Microsoft: on macOS Control-click > Open the first time (or System Settings > Privacy & Security > Open Anyway); on Windows SmartScreen choose More info > Run anyway.
+- The version in the file name comes from `VERSION` in `backend/zainsim/config.py`.
+- No Arabic interface: zain said on 2026-11-30 he does not want Arabic language support (the CCNA exam is in English).
+
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
