@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# In the packaged desktop app (PyInstaller), bundled files live under sys._MEIPASS
+# with the same layout as the repository: backend/migrations, content/bank, frontend/dist.
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
 DATA = Path(os.environ.get("ZAINSIM_DATA", ROOT / "data"))
 DB_URL = os.environ.get("ZAINSIM_DB", f"sqlite:///{DATA / 'zainsim.db'}")
 BANK = Path(os.environ.get("ZAINSIM_BANK", ROOT / "content" / "bank"))

@@ -10,3 +10,8 @@ test-results/
 playwright-report/
 .DS_Store
 .run/
+
+# Desktop app build output
+/build/
+/dist/
+/desktop/build/
