@@ -10,13 +10,13 @@ q1("E", "fund.cabling", "9", "A cable must run 85 m between two wiring closets t
 q1("E", "fund.osi", "12-13", "What is the Protocol Data Unit at the Data Link layer called?", "Frame", ["Segment", "Packet", "Bit"], "Layer 4 uses segments, Layer 3 packets, Layer 2 frames and Layer 1 bits.")
 q1("E", "ios.modes", "16", "The prompt shows `SW1(config-if)#`. Which keystrokes return the CLI directly to privileged EXEC mode?", "end", [("exit", "mode-mixup"), "disable", "logout"],
    "`end` leaves any configuration mode for privileged EXEC. `exit` moves back only one level, to global configuration mode.")
-q1("E", "ios.config_mgmt", "17", "Which file does a router load from NVRAM when it boots?", "startup-config", ["running-config", "flash-config", "vlan-config"],
+q1("E", "ios.config_mgmt", "16-17", "Which file does a router load from NVRAM when it boots?", "startup-config", ["running-config", "flash-config", "vlan-config"],
    "The startup-config is stored in NVRAM and loaded at boot. The running-config is the active configuration in RAM.")
 q1("E", "eth.frame", "22-23,26", "Which Ethernet field lets the receiver detect that a frame was corrupted in transit?", "FCS", ["SFD", "Type", "Preamble"],
    "The Frame Check Sequence in the trailer carries a 4-byte CRC that the receiver recalculates.")
 q1("E", "eth.arp", "27", "What is the destination MAC address of an ARP request frame?", "FFFF.FFFF.FFFF", ["0000.0000.0000", "The default gateway's MAC address", "The MAC address of the target host"],
    "The sender does not yet know the target's MAC address, so the request is broadcast.")
-q1("E", "ip.addressing", "35", "To which class does the address 172.20.4.1 belong under classful addressing?", "Class B", ["Class A", "Class C", "Class D"], "Class B covers first octets 128 to 191.")
+q1("E", "ip.addressing", "34-35", "To which class does the address 172.20.4.1 belong under classful addressing?", "Class B", ["Class A", "Class C", "Class D"], "Class B covers first octets 128 to 191.")
 q1("E", "ip.header", "47-49", "Which IPv4 header field prevents a packet from looping forever?", "Time To Live", ["Header Checksum", "Fragment Offset", "Identification"],
    "Each router decrements TTL by one and drops the packet when it reaches zero.")
 q1("E", "vlan.access", "81", "How many VLANs exist by default on a Cisco switch and cannot be deleted?", "5", ["1", "2", "4"], "VLAN 1 and VLANs 1002 to 1005 exist by default and cannot be deleted.")
@@ -102,7 +102,7 @@ q1("H", "stp.timers", "120-121", "In classic STP a non-designated port stops rec
 q1("H", "stp.rstp", "128-130", "In RSTP, a switch has a root port and a second uplink to a different switch on which it receives superior BPDUs. Which role and state does the second uplink have?", "Alternate, discarding", ["Backup, discarding", "Alternate, blocking", "Designated, learning"],
    "A port that receives a superior BPDU from another switch is an alternate port. RSTP merges blocking, listening and disabled into discarding. Backup ports receive superior BPDUs from the same switch.")
 q1("H", "ec.consistency", "141-144", "`show etherchannel summary` shows `Po1(SU)` with `Gi0/1(P) Gi0/2(P) Gi0/3(s)`. Which cause fits?", "Gi0/3 has a different allowed VLAN list from the other members",
-   ["Gi0/3 is administratively down", "Po1 is in Layer 3 mode", "The other end uses a different channel-group number"], "Flag s means suspended: a member's settings differ from the bundle. A shut port shows D, and channel-group numbers are local to each switch.")
+   ["Gi0/3 is administratively down", "Po1 is in Layer 3 mode", "The other switch numbers its whole bundle Po2"], "Flag s means suspended: a member's settings differ from the bundle. A shut port shows D, and channel-group numbers are local to each switch.")
 q1("H", "dyn.ad_metric", "154-158", "R1 learns 172.30.0.0/16 from OSPF with metric 30, from internal EIGRP with metric 33280 and from RIP with metric 2. Which route is installed?", "The EIGRP route, because its administrative distance is 90",
    [("The RIP route, because its metric is 2", "metric-over-ad"), ("The OSPF route, because 30 is lower than 33280", "metric-over-ad"), "All three, with load balancing"], "Metrics of different protocols are not comparable. The lowest administrative distance wins: EIGRP 90, OSPF 110, RIP 120.")
 q1("H", "dyn.eigrp", "167-168", "R1's successor to 10.9.0.0/16 has a feasible distance of 3000. Path X has metric 4200 and reported distance 2900. Path Y has metric 3500 and reported distance 3100. With `variance 2`, which paths carry traffic?", "The successor and path X",

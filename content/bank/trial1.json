@@ -5447,7 +5447,7 @@
     },
     {
      "id": "b",
-     "text": "The other end uses a different channel-group number"
+     "text": "The other switch numbers its whole bundle Po2"
     },
     {
      "id": "c",
@@ -7167,7 +7167,7 @@
   ],
   "pages": [
    [
-    17,
+    16,
     17
    ]
   ],
@@ -9700,7 +9700,7 @@
   ],
   "pages": [
    [
-    35,
+    34,
     35
    ]
   ],
@@ -10267,7 +10267,7 @@
   ],
   "objective": "2.5",
   "official": true,
-  "stem": "A classic STP port moves from blocking to forwarding after a topology change. Put the steps in order.",
+  "stem": "A classic STP port that was blocking stops receiving BPDUs and must take over as a forwarding port. Put the steps in order.",
   "exhibits": [],
   "body": {
    "mode": "order",

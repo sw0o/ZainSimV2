@@ -2185,15 +2185,15 @@
    "options": [
     {
      "id": "a",
-     "text": "It becomes the spanning-tree root"
+     "text": "The VTP servers and clients of the domain synchronise to its VLAN database"
     },
     {
      "id": "b",
-     "text": "Its trunks become access ports"
+     "text": "It becomes the spanning-tree root"
     },
     {
      "id": "c",
-     "text": "All switches synchronise to its VLAN database"
+     "text": "Its trunks become access ports"
     },
     {
      "id": "d",
@@ -2204,11 +2204,11 @@
   },
   "key": {
    "correct": [
-    "c"
+    "a"
    ],
    "misconceptions": {}
   },
-  "explanation": "VTP servers and clients synchronise to the highest revision number, which can erase production VLANs.",
+  "explanation": "VTP servers and clients synchronise to the highest revision number, which can erase production VLANs. Transparent switches keep their own database.",
   "hint": "Work out whether the frame is tagged on each link and which VLAN an untagged frame joins.",
   "est_seconds": 55,
   "verification": {
@@ -4996,6 +4996,10 @@
   ],
   "pages": [
    [
+    197,
+    197
+   ],
+   [
     202,
     202
    ]
@@ -6128,7 +6132,7 @@
   ],
   "objective": "1.13",
   "official": true,
-  "stem": "Which Windows or Cisco command output lists IP addresses together with their resolved MAC addresses?",
+  "stem": "Which table on a PC or router lists IP addresses together with their resolved MAC addresses?",
   "exhibits": [],
   "body": {
    "options": [
@@ -7671,7 +7675,7 @@
    ],
    "misconceptions": {}
   },
-  "explanation": "Link-state routers flood LSAs until all have the same map, then calculate routes independently. The second and third choices describe distance vector behaviour.",
+  "explanation": "Link-state routers flood LSAs until all have the same map, then calculate routes independently. Knowing only the neighbours' metrics and sending the whole table periodically describe distance vector protocols.",
   "hint": "Longest prefix, then administrative distance, then metric.",
   "est_seconds": 55,
   "verification": {
@@ -11545,8 +11549,8 @@
      "text": "Same settings, remote mode passive, local mode active"
     },
     {
-     "id": "i3",
-     "text": "Same settings, remote group number differs"
+     "id": "i2",
+     "text": "Same settings, the whole remote bundle uses another group number"
     },
     {
      "id": "i4",
@@ -11561,7 +11565,7 @@
      "text": "Different speed from the bundle"
     },
     {
-     "id": "i2",
+     "id": "i3",
      "text": "Administratively shut down"
     }
    ],
@@ -11583,11 +11587,11 @@
   "key": {
    "map": {
     "i5": "t1",
-    "i3": "t1",
+    "i2": "t1",
     "i4": "t2",
     "i6": "t2",
     "i1": "t2",
-    "i2": "t3"
+    "i3": "t3"
    }
   },
   "explanation": "Group numbers are local. Settings that differ from the bundle suspend the port, and a shut port is down.",

@@ -1351,8 +1351,8 @@
   ],
   "pages": [
    [
-    48,
-    48
+    49,
+    49
    ]
   ],
   "objective": "-",
@@ -1964,7 +1964,7 @@
   ],
   "pages": [
    [
-    17,
+    16,
     17
    ]
   ],
@@ -2188,29 +2188,29 @@
    "options": [
     {
      "id": "a",
-     "text": "switchport mode dynamic auto and shutdown"
-    },
-    {
-     "id": "b",
      "text": "switchport mode trunk and switchport nonegotiate"
     },
     {
-     "id": "c",
+     "id": "b",
      "text": "switchport mode dynamic desirable and no shutdown"
     },
     {
-     "id": "d",
+     "id": "c",
      "text": "switchport access vlan 1 and switchport trunk native vlan 1"
+    },
+    {
+     "id": "d",
+     "text": "switchport mode dynamic auto and switchport access vlan 10"
     }
    ],
    "select": 1
   },
   "key": {
    "correct": [
-    "b"
+    "a"
    ],
    "misconceptions": {
-    "a": "dtp-auto"
+    "d": "dtp-auto"
    }
   },
   "explanation": "`switchport nonegotiate` disables DTP on a manual trunk. `switchport mode access` also disables it.",
@@ -2640,7 +2640,7 @@
   "pages": [
    [
     121,
-    121
+    122
    ]
   ],
   "objective": "2.5",
@@ -3401,7 +3401,7 @@
   ],
   "pages": [
    [
-    49,
+    48,
     49
    ]
   ],
@@ -5455,7 +5455,7 @@
   ],
   "objective": "3.4",
   "official": true,
-  "stem": "On a segment R1 is DR, R2 is BDR and R3 is DROther. R1 is reloaded. Which two statements describe the result after R1 returns? Select two.",
+  "stem": "Three routers with the default priority share a segment: R1 is DR, R2 is BDR and R3 is DROther. R1 is reloaded. Which two statements describe the result after R1 returns? Select two.",
   "exhibits": [],
   "body": {
    "options": [
@@ -6781,7 +6781,7 @@
     },
     {
      "id": "i1",
-     "text": "LACP on both, but one SW2 port in access mode"
+     "text": "LACP trunk bundle on both, but one SW2 port is in access mode"
     },
     {
      "id": "i3",
@@ -10028,7 +10028,7 @@
    ],
    "misconceptions": {}
   },
-  "explanation": "400 m is beyond UTP's 100 m, and 1000BASE-LX over multimode reaches 550 m at lower cost than single-mode transmitters.",
+  "explanation": "400 m is beyond UTP's 100 m, and 1 Gbps over multimode reaches 550 m. The notes rate multimode as cheaper than single-mode because its transmitters cost less.",
   "hint": "Start from what the device, cable or layer is responsible for.",
   "est_seconds": 55,
   "verification": {
@@ -10433,7 +10433,7 @@
   ],
   "objective": "3.3",
   "official": true,
-  "stem": "R1 learns 172.20.0.0/16 by internal EIGRP. Which two static routes would stay out of the routing table while EIGRP works? Select two.",
+  "stem": "R1 learns 172.20.0.0/16 by internal EIGRP and can reach 10.0.0.9. Which two static routes would stay out of the routing table while EIGRP works? Select two.",
   "exhibits": [],
   "body": {
    "options": [
