@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardList, FlaskConical, LayoutDashboard, LogOut, Moon, Settings, Sun, Target } from 'lucide-react'
+import { BarChart3, CalendarCheck, ClipboardList, FlaskConical, LayoutDashboard, LogOut, Moon, Settings, Sun, Target } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useLogout, useMe, useTheme } from '../lib/session'
@@ -7,7 +7,7 @@ import { cx, Loading } from './ui'
 export function Logo({ size = 34 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden><rect width="32" height="32" rx="8" fill="#2563EB" /><path d="M9 10h14L10 22h13" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9" cy="10" r="2.4" fill="#fff" /><circle cx="23" cy="22" r="2.4" fill="#5EEAD4" /></svg>
 }
-const NAV = [['/', 'Dashboard', LayoutDashboard], ['/assessments', 'Assessments', ClipboardList], ['/skills', 'Skills', BarChart3], ['/benchmarks', 'Benchmarks', Target], ['/labs', 'Lab engine', FlaskConical], ['/settings', 'Settings', Settings]] as const
+const NAV = [['/', 'Dashboard', LayoutDashboard], ['/assessments', 'Assessments', ClipboardList], ['/study', 'Study plan', CalendarCheck], ['/skills', 'Skills', BarChart3], ['/benchmarks', 'Benchmarks', Target], ['/labs', 'Lab engine', FlaskConical], ['/settings', 'Settings', Settings]] as const
 
 export default function Layout() {
   const me = useMe(), logout = useLogout(), { theme, toggle } = useTheme()

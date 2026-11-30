@@ -13,7 +13,8 @@ zain approved a full improvement push (2026-11-30, project chat). One session wo
 4. Why-wrong explanations for the remaining options.
 5. Lab engine: timers, STP states over time, RIP and EIGRP computation.
 6. Interface: smoother, Apple liquid-glass style; topology text size, password recovery, Safari, 240-minute sitting, time estimates.
-7. Features that compete with paid products (2-3).
+7. Features that compete with paid products: built on branch `claude/project-thread-fgatye` (PR open, not merged). Study plan (spaced review, streak, daily goal, heatmap) and Progress report (PDF via print, CSV). Not built: a new database table (everything is derived from attempts, so backup/restore covers it), a server-side PDF library (browser print is enough and adds no dependency), reminders/notifications (a local app has no way to reach zain when it is closed), and spaced review ahead of schedule.
+   Notes: review sessions are stored as kind `retest` titled "Spaced review", so they never count as independent evidence. The daily goal is kept in browser localStorage.
 
 ## In progress
 Item 2, paused at commit 2dc013e. Done: `content/authoring/extra_lab.py` builds 97 practical tasks (52 config, 36 troubleshoot, 9 labs) into `content/bank/extra.json`; build 0 errors.
