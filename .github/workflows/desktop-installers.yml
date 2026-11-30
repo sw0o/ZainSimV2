@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
-    branches: [claude/project-thread-cslo4m]  # TEMP: test run, removed before merge
 
 permissions:
   contents: read
