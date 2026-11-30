@@ -108,6 +108,9 @@ def running_config(d: Device) -> str:
             o.append(f"spanning-tree vlan {v} priority {p}")
         for v in sorted(d.stp_disabled):
             o.append(f"no spanning-tree vlan {v}")
+        for word, table in (("hello-time", d.stp_hello), ("forward-time", d.stp_fwd), ("max-age", d.stp_maxage)):
+            for v, t in sorted(table.items()):
+                o.append(f"spanning-tree vlan {v} {word} {t}")
         if d.ec_lb != "src-mac":
             o.append(f"port-channel load-balance {d.ec_lb}")
         for v in sorted(d.vlans.values(), key=lambda v: v.id):
@@ -334,7 +337,8 @@ def spanning_tree(net: Network, d: Device, vlan: int | None = None) -> str:
         else:
             p = s.ports[s.root_port]
             o += [f"             Cost        {s.root_cost}", f"             Port        {p.port_id[1]} ({s.root_port})"]
-        o += ["             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec", "",
+        h, ma, fd = s.timers
+        o += [f"             Hello Time  {h:>2} sec  Max Age {ma} sec  Forward Delay {fd} sec", "",
               f"  Bridge ID  Priority    {s.bid[0]}  (priority {s.bid[0] - v} sys-id-ext {v})",
               f"             Address     {s.bid[1]}", "",
               f"{'Interface':<20}{'Role':<5}{'Sts':<4}{'Cost':<10}{'Prio.Nbr':<9}Type",

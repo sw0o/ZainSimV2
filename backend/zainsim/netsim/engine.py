@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from .model import Device, Interface, OspfProcess, if_type, parse_ifname
 
 STP_COST = [(10000, 2), (1000, 4), (100, 19), (10, 100)]
+SETTLE = 900  # seconds: longer than any timer ZainSim models (RIP invalid 180 s, STP 50 s)
 
 
 @dataclass
@@ -20,6 +21,7 @@ class Route:
     metric: int
     hops: list[tuple[str | None, str]]  # (next-hop, out-interface)
     local: bool = False
+    since: float | None = None  # simulated time the route was learned (dynamic routes)
 
 
 @dataclass
@@ -40,6 +42,7 @@ class StpVlan:
     root_port: str | None
     bid: tuple[int, str]
     ports: dict[str, StpPort] = field(default_factory=dict)
+    timers: tuple[int, int, int] = (2, 20, 15)  # hello, max age, forward delay (from the root)
 
 
 @dataclass
@@ -53,6 +56,7 @@ class OspfNbr:
     state: str = "FULL"
     role: str = "-"  # neighbour's role
     routes: bool = True
+    lost: float | None = None  # simulated time hellos stopped (dead timer running)
 
 
 class Network:
@@ -70,6 +74,18 @@ class Network:
         self.adj: dict = {}
         self.comp: dict = {}
         self.arp_wait = True
+        # simulated clock (seconds). Timers run against it; the lab provider advances it
+        # with real elapsed time, and settle() fast-forwards to steady state.
+        self.now = 0.0
+        self.stp_track: dict[tuple[str, int, str], tuple[str, float]] = {}
+        self.stp_rp: dict[tuple[str, int], str | None] = {}
+        self.nbr_since: dict[tuple, float] = {}
+        self.nbr_lost: dict[tuple, float] = {}
+        self.dv_rx: dict[tuple, dict] = {}
+        self.rip: dict = {}
+        self.eigrp: dict = {}
+        self.ospf_en: dict = {}
+        self._old: dict = {}
 
     # ---------- construction ----------
     @classmethod
@@ -102,6 +118,7 @@ class Network:
                 if "%" in out and "Warning" not in out and not out.startswith("%Port"):
                     raise ValueError(f"{name}: {line!r}: {out}")
         net.converge()
+        net.settle()
         for dev in net.devices.values():
             if dev.kind != "pc":
                 from .show import running_config
@@ -304,6 +321,7 @@ class Network:
     def _stp(self) -> bool:
         """Compute STP. Returns True when a port was err-disabled (caller must restart)."""
         self.stp = {}
+        self.stp_track, self.stp_rp = {}, {}
         links = self.logical_links()
         for a, fa, b, fb in links:
             for dn, f, od, g in ((a, fa, b, fb), (b, fb, a, fa)):
@@ -367,6 +385,8 @@ class Network:
                     if nc < dist.get(y, 1 << 60):
                         dist[y] = nc
                         heapq.heappush(pq, (nc, y))
+            rd = self.devices[root]
+            fwd_delay, max_age = rd.stp_fwd.get(v, 15), rd.stp_maxage.get(v, 20)
             rp = {}
             for n in comp - {root}:
                 d = self.devices[n]
@@ -389,8 +409,36 @@ class Network:
                     state = "BLK" if role == "Altn" else "FWD"
                     if v in f.inconsistent:
                         role, state = "Desg", "BKN"
+                    elif state == "FWD":
+                        state = self._stp_timer(n, d, f, v, fwd_delay, max_age, role)
+                    else:
+                        self.stp_track[(n, v, f.name)] = ("BLK", self.now)
                     sv.ports[f.name] = StpPort(role, state, self.stp_cost(d, f, v), d.port_id(f, v))
+                sv.timers = (rd.stp_hello.get(v, 2), max_age, fwd_delay)
+                self.stp_rp[(n, v)] = rp.get(n)
                 self.stp.setdefault(n, {})[v] = sv
+
+    def _stp_timer(self, n, d, f, v, fwd_delay, max_age, role) -> str:
+        """802.1D port states over time for a port whose steady-state role forwards.
+        Edge (PortFast) ports and Rapid PVST+ point-to-point ports forward at once.
+        Other ports pass Listening (forward delay) and Learning (forward delay).
+        A blocked port that must take over after an indirect failure (its own root
+        port is still up) first waits Max Age for the stored BPDU to expire."""
+        key = (n, v, f.name)
+        prev = self._old.get("stp", {}).get(key)
+        if self.eff_portfast(d, f) or d.stp_mode == "rapid-pvst":
+            self.stp_track[key] = ("FWD", float("-inf"))
+            return "FWD"
+        if prev and prev[0] == "FWD":
+            since = prev[1]
+        else:
+            since = self.now
+            old_rp = self._old.get("rp", {}).get((n, v))
+            if prev and prev[0] == "BLK" and old_rp and old_rp != f.name and self.ifc(n, old_rp).proto:
+                since = self.now + max_age
+        self.stp_track[key] = ("FWD", since)
+        age = self.now - since
+        return "BLK" if age < 0 else "LIS" if age < fwd_delay else "LRN" if age < 2 * fwd_delay else "FWD"
 
     # ---------- L3 interface state ----------
     def _l3_state(self):
@@ -736,7 +784,22 @@ class Network:
         return self._lpm(self.rib.get(dn, []), ip)
 
     # ---------- convergence ----------
+    def advance(self, seconds: float):
+        """Move the simulated clock forward; timer-driven state is recomputed lazily."""
+        if seconds > 0:
+            self.now += seconds
+            self.dirty = True
+
+    def settle(self):
+        """Fast-forward until every timer has expired (steady state). Grading uses this."""
+        for _ in range(3):
+            self.advance(SETTLE)
+            self.converge()
+
     def converge(self):
+        self._old = {"stp": self.stp_track, "rp": self.stp_rp, "since": self.nbr_since, "lost": self.nbr_lost,
+                     "ospf": self.ospf_nbrs, "rx": self.dv_rx}
+        self.nbr_since, self.nbr_lost = {}, {}
         for _ in range(30):
             self._phys()
             self._bundles()

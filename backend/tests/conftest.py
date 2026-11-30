@@ -23,6 +23,19 @@ def database():
     manage.seed_bank()
 
 
+@pytest.fixture(autouse=True)
+def patient_candidate(monkeypatch):
+    """Protocol timers run on real time in the app. Tests play a candidate who waits
+    a minute between commands, so STP listening/learning has finished when they verify."""
+    from zainsim.labs.provider import SIM
+    t = [0.0]
+
+    def clock():
+        t[0] += 60
+        return t[0]
+    monkeypatch.setattr(SIM, "clock", clock)
+
+
 @pytest.fixture
 def db():
     with SessionLocal() as s:

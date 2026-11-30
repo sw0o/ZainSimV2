@@ -208,6 +208,9 @@ class Device:
         self.stp_mode = "pvst"
         self.stp_prio: dict[int, int] = {}
         self.stp_disabled: set[int] = set()
+        self.stp_hello: dict[int, int] = {}
+        self.stp_fwd: dict[int, int] = {}
+        self.stp_maxage: dict[int, int] = {}
         self.portfast_default = False
         self.bpduguard_default = False
         self.ec_lb = "src-mac"

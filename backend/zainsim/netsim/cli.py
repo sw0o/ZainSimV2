@@ -757,6 +757,29 @@ def _(s, no, v, p):
         s.d.stp_prio.pop(i, None) if no else s.d.stp_prio.__setitem__(i, int(p))
 
 
+def _stp_time(s, no, v, t, table, lo, hi, label):
+    sw_only(s)
+    if not no and not lo <= int(t) <= hi:
+        raise CliError(f"% Invalid {label}. Valid range is {lo}-{hi} seconds.")
+    for i in vlan_list(v):
+        table(s.d).pop(i, None) if no else table(s.d).__setitem__(i, int(t))
+
+
+@cmd("config", "spanning-tree vlan <v:VLANS> forward-time <t:INT>", no=True)
+def _(s, no, v, t):
+    _stp_time(s, no, v, t, lambda d: d.stp_fwd, 4, 30, "forward delay")
+
+
+@cmd("config", "spanning-tree vlan <v:VLANS> max-age <t:INT>", no=True)
+def _(s, no, v, t):
+    _stp_time(s, no, v, t, lambda d: d.stp_maxage, 6, 40, "max age")
+
+
+@cmd("config", "spanning-tree vlan <v:VLANS> hello-time <t:INT>", no=True)
+def _(s, no, v, t):
+    _stp_time(s, no, v, t, lambda d: d.stp_hello, 1, 10, "hello time")
+
+
 @cmd("config", "spanning-tree vlan <v:VLANS> root primary")
 def _(s, no, v):
     sw_only(s)

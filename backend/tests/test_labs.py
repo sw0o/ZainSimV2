@@ -128,6 +128,7 @@ def test_hsrp_and_dr_are_not_preemptive():
     assert n.hsrp_state[("R1", g, 1)] == "Active"
     cfg(n, "R2", "int g0/0;shutdown")
     cfg(n, "R2", "int g0/0;no shutdown")
+    n.settle()  # the switch port passes listening and learning before R2 is heard again
     assert n.dr_role[("R1", g)] == "DR" and n.dr_role[("R2", g)] == "BDR"
 
 
