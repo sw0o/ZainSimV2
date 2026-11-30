@@ -43,24 +43,25 @@ export default function Tour() {
   const me = useMe(), user = me.data?.id
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
+  const [replay, setReplay] = useState(false)
 
   // First launch for this account: open after the screen has settled.
   useEffect(() => {
     if (user == null || tourSeen(user)) return
-    const t = setTimeout(() => { setI(0); setOpen(true) }, 450)
+    const t = setTimeout(() => { setI(0); setReplay(false); setOpen(true) }, 450)
     return () => clearTimeout(t)
   }, [user])
   useEffect(() => {
-    const on = () => { setI(0); setOpen(true) }
+    const on = () => { setI(0); setReplay(true); setOpen(true) }
     window.addEventListener(EVENT, on)
     return () => window.removeEventListener(EVENT, on)
   }, [])
 
   if (!open || user == null) return null
-  return <TourView i={i} setI={setI} onClose={() => { markTourSeen(user); setOpen(false) }} />
+  return <TourView i={i} setI={setI} replay={replay} onClose={() => { markTourSeen(user); setOpen(false) }} />
 }
 
-function TourView({ i, setI, onClose }: { i: number; setI: (n: number) => void; onClose: () => void }) {
+function TourView({ i, setI, replay, onClose }: { i: number; setI: (n: number) => void; replay: boolean; onClose: () => void }) {
   const step = STEPS[i], last = i === STEPS.length - 1, nav = useNavigate(), toast = useToast()
   const cardRef = useRef<HTMLDivElement>(null), restore = useRef<Element | null>(null)
   const [rect, setRect] = useState<Rect | null>(null)
@@ -89,7 +90,7 @@ function TourView({ i, setI, onClose }: { i: number; setI: (n: number) => void; 
   useEffect(() => { restore.current = document.activeElement; return () => { (restore.current as HTMLElement | null)?.focus?.() } }, [])
   useEffect(() => { cardRef.current?.querySelector<HTMLElement>('[data-primary]')?.focus({ preventScroll: true }) }, [i])
 
-  const skip = () => { onClose(); toast('info', 'Tour skipped. Replay it any time from Settings.') }
+  const skip = () => { onClose(); if (!replay) toast('info', 'Tour skipped. Replay it any time from Settings.') }
   const finish = (to?: string) => { onClose(); if (to) nav(to) }
   const next = () => (last ? finish() : setI(i + 1))
   const back = () => i > 0 && setI(i - 1)
@@ -119,6 +120,9 @@ function TourView({ i, setI, onClose }: { i: number; setI: (n: number) => void; 
     <div ref={cardRef} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body"
       className={cx('tour-card fixed w-[min(372px,calc(100vw-24px))]', pos ? 'opacity-100' : 'opacity-0')}
       style={{ left: pos?.x ?? 0, top: pos?.y ?? 0 }}>
+      <div className="mb-4 flex gap-1" role="tablist" aria-label="Tour steps">{STEPS.map((s, n) =>
+        <button key={s.id} role="tab" aria-selected={n === i} aria-label={`Step ${n + 1}: ${s.title}`} tabIndex={-1} onClick={() => setI(n)}
+          className="group h-3 flex-1 py-1"><span className={cx('block h-1 rounded-full transition-colors duration-300', n <= i ? 'bg-primary' : 'bg-line2 group-hover:bg-muted')} /></button>)}</div>
       <div key={step.id} className="tour-step">
         <div className="flex items-start gap-3.5">
           <div className="tour-icon grid size-11 shrink-0 place-items-center rounded-xl text-white"><I size={21} /></div>
@@ -131,13 +135,10 @@ function TourView({ i, setI, onClose }: { i: number; setI: (n: number) => void; 
         <p id="tour-body" className="mt-3 text-sm leading-relaxed text-ink2 [&_strong]:font-semibold [&_strong]:text-ink">{step.body}</p>
         {step.facts && <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Key facts">{step.facts.map((f) => <li key={f} className="rounded-full border border-line bg-inset px-2.5 py-0.5 text-xs text-ink2">{f}</li>)}</ul>}
       </div>
-      <div className="mt-5 flex items-center gap-3">
-        <div className="flex flex-1 gap-1.5" role="tablist" aria-label="Tour steps">{STEPS.map((s, n) =>
-          <button key={s.id} role="tab" aria-selected={n === i} aria-label={`Step ${n + 1}: ${s.title}`} tabIndex={-1} onClick={() => setI(n)}
-            className={cx('h-1.5 rounded-full transition-all duration-300', n === i ? 'w-5 bg-primary' : n < i ? 'w-1.5 bg-primary/55' : 'w-1.5 bg-line2 hover:bg-muted')} />)}</div>
+      <div className="mt-5 flex items-center justify-between gap-3">
         {i === 0
-          ? <Button variant="ghost" size="sm" onClick={skip}>Skip tour</Button>
-          : <Button variant="ghost" size="sm" onClick={back} aria-label="Previous step"><ArrowLeft size={15} />Back</Button>}
+          ? <Button variant="ghost" size="sm" className="-ml-2" onClick={skip}>Skip tour</Button>
+          : <Button variant="ghost" size="sm" className="-ml-2" onClick={back} aria-label="Previous step"><ArrowLeft size={15} />Back</Button>}
         {last
           ? <Button size="sm" data-primary onClick={() => finish('/assessments')}>Start an assessment<ArrowRight size={15} /></Button>
           : <Button size="sm" data-primary onClick={next}>{i === 0 ? 'Show me around' : 'Next'}<ArrowRight size={15} /></Button>}
