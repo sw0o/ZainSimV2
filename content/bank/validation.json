@@ -1,6 +1,15 @@
 {
  "trial_tasks": 360,
  "retest_items": 246,
+ "extra_tasks": 97,
+ "extra_types": {
+  "config": 52,
+  "troubleshoot": 36,
+  "lab": 9
+ },
+ "extra_by_method": {
+  "simulator": 97
+ },
  "per_trial": {
   "1": 120,
   "2": 120,

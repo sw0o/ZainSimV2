@@ -211,6 +211,8 @@ def _(net, c):
 @kind("saved")
 def _(net, c):
     d = net.devices[c["device"]]
+    if c.get("regex") and not re.search(c["regex"], d.startup or "", re.I | re.M):
+        return False, f"{c['device']}: the required setting is not in the startup-config"
     return d.startup == running_config(d), f"{c['device']}: startup-config {'matches' if d.startup == running_config(d) else 'differs from'} running-config"
 
 

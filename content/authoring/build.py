@@ -19,7 +19,7 @@ from zainsim.netsim.cli import Session  # noqa: E402
 from zainsim.netsim.engine import Network  # noqa: E402
 from zainsim.netsim.show import fingerprint  # noqa: E402
 
-MODULES = ["t1_choice", "t1_tasks", "t1_labs", "t2_choice", "t2_tasks", "t2_labs", "t3_choice", "t3_tasks", "t3_labs", "retest"]
+MODULES = ["t1_choice", "t1_tasks", "t1_labs", "t2_choice", "t2_tasks", "t2_labs", "t3_choice", "t3_tasks", "t3_labs", "retest", "extra_lab"]
 TYPES = {"single": 52, "multi": 15, "dnd": 12, "dropdown": 9, "exhibit": 14, "config": 8, "troubleshoot": 7, "lab": 3}
 DIFFS = {"easy": 18, "medium": 30, "hard": 72}
 BANNED = re.compile(r"ipv6|\bnat\b|\bacl\b|access-list|\bdhcp\b|\bcdp\b|\blldp\b|snmp|\bqos\b|wireless|\bwlan\b|port[- ]security|syslog", re.I)
@@ -103,10 +103,10 @@ def main():
             warn.append(f"module {m} not written yet")
     out, per = {}, {}
     allq = []
-    for t in ("1", "2", "3", "R"):
+    for t in ("1", "2", "3", "R", "X"):
         qs = dsl.BANK[t]
         for i, q in enumerate(qs):
-            q["id"] = f"T{t}-{q['type'][:2].upper()}{sum(1 for x in qs[:i] if x['type'] == q['type']) + 1:03d}" if t != "R" else f"R-{i + 1:03d}"
+            q["id"] = f"{'X' if t == 'X' else 'T' + t}-{q['type'][:2].upper()}{sum(1 for x in qs[:i] if x['type'] == q['type']) + 1:03d}" if t != "R" else f"R-{i + 1:03d}"
         allq += [(t, q) for q in qs]
     for t, q in allq:
         blob = " ".join([q["stem"], q["explanation"], json.dumps(q["body"])] + [e.get("text", "") for e in q["exhibits"]])
@@ -142,10 +142,13 @@ def main():
             errs.append(f"{q['id']} duplicates {seen[sig]}")
         seen[sig] = q["id"]
     kn = [q for _, q in allq if q["type"] in ("single", "multi", "exhibit")]
+    ws = [words(a["stem"] + " " + " ".join(o["text"] for o in a["body"]["options"]) + " ".join(e.get("text", "") for e in a["exhibits"])) for a in kn]
     for i, a in enumerate(kn):
-        wa = words(a["stem"] + " " + " ".join(o["text"] for o in a["body"]["options"]) + " ".join(e.get("text", "") for e in a["exhibits"]))
-        for b in kn[i + 1:]:
-            wb = words(b["stem"] + " " + " ".join(o["text"] for o in b["body"]["options"]) + " ".join(e.get("text", "") for e in b["exhibits"]))
+        wa = ws[i]
+        for b, wb in zip(kn[i + 1:], ws[i + 1:]):
+            fa = a["verification"].get("family")
+            if fa and fa == b["verification"].get("family"):
+                continue  # generated variants of one template; exams limit how many appear together
             if len(wa & wb) / len(wa | wb) > 0.9:
                 warn.append(f"{a['id']} and {b['id']} share over 90% vocabulary")
     blue = {}
@@ -182,12 +185,13 @@ def main():
             rng.shuffle(s)
             ordered += s
         (bank / f"trial{t}.json").write_text(json.dumps(ordered, indent=1))
+    (bank / "extra.json").write_text(json.dumps(dsl.BANK["X"], indent=1))
     (bank / "retest.json").write_text(json.dumps(dsl.BANK["R"], indent=1))
-    meth = Counter(q["verification"]["method"] for t, q in allq if t != "R")
-    rep = {"trial_tasks": sum(len(dsl.BANK[t]) for t in "123"), "retest_items": len(dsl.BANK["R"]), "per_trial": {t: len(dsl.BANK[t]) for t in "123"}, "by_method": dict(meth), "errors": errs, "warnings": warn,
+    meth = Counter(q["verification"]["method"] for t, q in allq if t in "123")
+    rep = {"trial_tasks": sum(len(dsl.BANK[t]) for t in "123"), "retest_items": len(dsl.BANK["R"]), "extra_tasks": len(dsl.BANK["X"]), "extra_types": dict(Counter(q["type"] for q in dsl.BANK["X"])), "extra_by_method": dict(Counter(q["verification"]["method"] for q in dsl.BANK["X"])), "per_trial": {t: len(dsl.BANK[t]) for t in "123"}, "by_method": dict(meth), "errors": errs, "warnings": warn,
            "method_notes": {"oracle": "Answer recomputed by independent code", "simulator": "Exhibit or task generated and graded in the ZainSim simulator", "author-reviewed": "Conceptual item reviewed by its author only; no second human expert has reviewed it"}}
     (bank / "validation.json").write_text(json.dumps(rep, indent=1))
-    print(json.dumps({k: rep[k] for k in ("trial_tasks", "retest_items", "per_trial", "by_method")}))
+    print(json.dumps({k: rep[k] for k in ("trial_tasks", "retest_items", "extra_tasks", "extra_types", "extra_by_method", "by_method")}))
     for w in warn:
         print("WARN", w)
     for e in errs:

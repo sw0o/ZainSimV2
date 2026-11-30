@@ -14,8 +14,9 @@ from zainsim.netsim.engine import Network  # noqa: E402
 EST = {"single": (30, 55, 75), "multi": (45, 70, 90), "dnd": (50, 75, 100), "dropdown": (45, 70, 95), "exhibit": (60, 85, 115),
        "config": (150, 180, 270), "troubleshoot": (240, 270, 300), "lab": (600, 750, 900)}
 DIFF = {"E": "easy", "M": "medium", "H": "hard"}
-BANK: dict[str, list[dict]] = {"1": [], "2": [], "3": [], "R": []}
+BANK: dict[str, list[dict]] = {"1": [], "2": [], "3": [], "R": [], "X": []}
 CUR = "1"
+FAMILY = None  # template name of generated items; an exam takes few items of one family
 
 HINTS = {
     "fund": "Start from what the device, cable or layer is responsible for.", "ios": "Check which CLI mode the prompt shows and what each column of the output reports.",
@@ -47,7 +48,7 @@ def _add(typ, diff, skills, pg, stem, body, key, expl, exhibits=None, hint=None,
         assert s in S, s
     n, pgs, obj, off = S[sk[0]]
     q = {"type": typ, "difficulty": DIFF[diff], "domain": sk[0].split(".")[0], "skills": sk, "pages": pages(pg or pgs), "objective": obj, "official": off, "stem": stem, "exhibits": exhibits or [],
-         "body": body, "key": key, "explanation": expl, "hint": hint or HINTS[sk[0].split(".")[0]], "est_seconds": EST[typ]["EMH".index(diff)], "verification": {"method": verify[0], "detail": verify[1]}}
+         "body": body, "key": key, "explanation": expl, "hint": hint or HINTS[sk[0].split(".")[0]], "est_seconds": EST[typ]["EMH".index(diff)], "verification": {"method": verify[0], "detail": verify[1], **({"family": FAMILY} if FAMILY and CUR == "X" else {})}}
     BANK[CUR].append(q)
     return q
 
