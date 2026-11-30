@@ -16,7 +16,10 @@ zain approved a full improvement push (2026-11-30, project chat). One session wo
 7. Features that compete with paid products (2-3).
 
 ## In progress
-Item 2.
+Item 2, paused at commit 2dc013e. Done: `content/authoring/extra_lab.py` builds 97 practical tasks (52 config, 36 troubleshoot, 9 labs) into `content/bank/extra.json`; build 0 errors.
+Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show these tasks; (b) write knowledge items for the extra pool; (c) exam generator: at least 120 tasks, unseen first, few per `verification.family`; (d) let retests use the practical extra tasks. pytest not rerun after the change to the `saved` check in `labs/checks.py`.
+New extra tasks need human review like the rest of the bank.
+zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
