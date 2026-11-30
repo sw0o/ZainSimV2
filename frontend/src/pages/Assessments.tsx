@@ -18,9 +18,9 @@ export default function Assessments() {
   const start = async () => { setBusy(true); try { const body = { mode: sel!.mode === 'try' ? 'try' : 'exam', nav_policy: sel!.mode === 'cert' ? 'cert' : policy }; const a = sel!.t.mixed ? await api('/mixed', { body }) : await api('/attempts', { body: { trial_id: sel!.t.id, ...body } }); nav(`/attempt/${a.id}`) } catch (e) { toast('err', (e as Error).message); setSel(null) } finally { setBusy(false) } }
   return <>
     <Head title="Assessments" sub={`${d.data.scope}. Three independent trials with the same blueprint and different tasks.`} />
-    <div className="space-y-5">{d.data.trials.map((t: any) => {
+    <div className="cascade space-y-5">{d.data.trials.map((t: any) => {
       const done = t.attempts.filter((a: any) => a.technical != null)
-      return <article key={t.id} className="card overflow-hidden"><div className="grid gap-6 p-6 lg:grid-cols-[1.3fr_1fr_auto]">
+      return <article key={t.id} className="card lift overflow-hidden"><div className="grid gap-6 p-6 lg:grid-cols-[1.3fr_1fr_auto]">
         <div><div className="flex items-center gap-3"><h2 className="text-xl font-semibold tracking-tight">{t.title}</h2>{t.open ? <Badge tone="info">In progress</Badge> : done.length ? <Badge tone="ok">Completed</Badge> : <Badge>Not started</Badge>}</div>
           <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"><span className="flex items-center gap-1.5"><Clock size={14} />{t.duration_s / 60} minutes</span><span>{t.questions} of {t.target} tasks</span><span>{t.difficulty.easy} easy, {t.difficulty.medium} medium, {t.difficulty.hard} hard</span></p>
           <ul className="mt-4 flex flex-wrap gap-1.5">{Object.entries(t.types).sort((a, b) => Object.keys(TYPE).indexOf(a[0]) - Object.keys(TYPE).indexOf(b[0])).map(([k, n]) => <li key={k} className="rounded-md bg-inset px-2 py-1 text-xs text-ink2">{n as number} {TYPE[k].toLowerCase()}</li>)}</ul></div>
