@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 
 from ..netsim.cli import Session, complete, help_for
 from ..netsim.engine import Network
+from ..config import SIM_SPEED
 from .checks import run_checks
 
 
@@ -66,7 +67,7 @@ class SimProvider(LabProvider):
         now = self.clock()
         last = self._seen.get(key, now)
         self._seen[key] = now
-        self._labs[key][0].advance(min(max(now - last, 0.0), self.MAX_STEP))
+        self._labs[key][0].advance(min(max(now - last, 0.0) * SIM_SPEED, self.MAX_STEP))
 
     def capability(self):
         return Capability(
