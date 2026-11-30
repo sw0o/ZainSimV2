@@ -1,32 +1,40 @@
 {
- "trial_tasks": 187,
- "retest_items": 0,
+ "trial_tasks": 360,
+ "retest_items": 246,
  "per_trial": {
   "1": 120,
-  "2": 67,
-  "3": 0
+  "2": 120,
+  "3": 120
  },
  "by_method": {
-  "author-reviewed": 116,
-  "oracle": 30,
-  "simulator": 41
+  "author-reviewed": 191,
+  "oracle": 46,
+  "simulator": 123
  },
- "errors": [
-  "trial 2 types {'single': 52, 'multi': 15}",
-  "trial 2 difficulty {'easy': 13, 'medium': 18, 'hard': 36}",
-  "trial 3 types {}",
-  "trial 3 difficulty {}",
-  "domain mix differs: {'1': {'fund': 7, 'ios': 7, 'eth': 6, 'ip': 7, 'vlan': 13, 'l4': 4, 'fhrp': 9, 'sub': 8, 'rt': 9, 'stp': 15, 'ec': 8, 'dyn': 7, 'ivr': 6, 'ospf': 14}, '2': {'fund': 6, 'ios': 5, 'eth': 5, 'ip': 6, 'vlan': 6, 'l4': 3, 'fhrp': 3, 'sub': 5, 'rt': 4, 'stp': 8, 'ec': 3, 'dyn': 5, 'ivr': 3, 'ospf': 5}, '3': {}}"
- ],
+ "errors": [],
  "warnings": [
-  "module t2_tasks not written yet",
-  "module t2_labs not written yet",
-  "module t3_choice not written yet",
-  "module t3_tasks not written yet",
-  "module t3_labs not written yet",
-  "module retest not written yet",
-  "trial 2: skills without items ['ec.l3', 'ospf.config', 'ospf.neighbor_states', 'ospf.network_types', 'ospf.rid', 'rt.fundamentals', 'stp.bridge_id', 'stp.config', 'stp.redundancy']",
-  "trial 3: skills without items ['dyn.ad_metric', 'dyn.eigrp', 'dyn.floating', 'dyn.principles', 'dyn.rip', 'ec.consistency', 'ec.l3', 'ec.loadbalance', 'ec.negotiation', 'eth.arp', 'eth.frame', 'eth.mac_learning', 'fhrp.concepts', 'fhrp.hsrp', 'fhrp.protocols', 'fund.cabling', 'fund.devices', 'fund.osi', 'ios.config_mgmt', 'ios.interfaces', 'ios.modes', 'ios.passwords', 'ip.addressing', 'ip.header', 'ip.packet_life', 'ivr.roas', 'ivr.svi', 'l4.ports', 'l4.tcp', 'l4.udp', 'ospf.adjacency', 'ospf.areas_lsa', 'ospf.config', 'ospf.cost', 'ospf.dr_bdr', 'ospf.neighbor_states', 'ospf.network_types', 'ospf.rid', 'rt.default', 'rt.fundamentals', 'rt.lpm', 'rt.static', 'stp.bridge_id', 'stp.config', 'stp.designated', 'stp.redundancy', 'stp.root_cost', 'stp.root_election', 'stp.root_port', 'stp.rstp', 'stp.states', 'stp.timers', 'stp.toolkit', 'sub.cidr', 'sub.flsm', 'sub.vlsm', 'vlan.access', 'vlan.dtp_vtp', 'vlan.native', 'vlan.trunk']"
+  "R-045 and R-046 share over 90% vocabulary",
+  "R-046 and R-047 share over 90% vocabulary",
+  "R-050 and R-051 share over 90% vocabulary",
+  "R-050 and R-052 share over 90% vocabulary",
+  "R-055 and R-058 share over 90% vocabulary",
+  "R-092 and R-093 share over 90% vocabulary",
+  "R-092 and R-094 share over 90% vocabulary",
+  "R-092 and R-095 share over 90% vocabulary",
+  "R-092 and R-096 share over 90% vocabulary",
+  "R-092 and R-097 share over 90% vocabulary",
+  "R-093 and R-094 share over 90% vocabulary",
+  "R-093 and R-095 share over 90% vocabulary",
+  "R-093 and R-097 share over 90% vocabulary",
+  "R-094 and R-095 share over 90% vocabulary",
+  "R-094 and R-096 share over 90% vocabulary",
+  "R-094 and R-097 share over 90% vocabulary",
+  "R-095 and R-096 share over 90% vocabulary",
+  "R-095 and R-097 share over 90% vocabulary",
+  "R-096 and R-097 share over 90% vocabulary",
+  "R-098 and R-099 share over 90% vocabulary",
+  "R-099 and R-103 share over 90% vocabulary",
+  "R-102 and R-103 share over 90% vocabulary"
  ],
  "method_notes": {
   "oracle": "Answer recomputed by independent code",

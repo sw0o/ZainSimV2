@@ -314,6 +314,9 @@ class Network:
             if fa.switchport and fb.switchport and fa.oper_mode == fb.oper_mode == "trunk" and fa.native != fb.native:
                 fa.inconsistent |= {fa.native, fb.native}
                 fb.inconsistent |= {fa.native, fb.native}
+            if fa.switchport and fb.switchport and {fa.oper_mode, fb.oper_mode} == {"trunk", "access"}:
+                for f in (fa, fb):  # PVST+ type-inconsistent: a trunk facing an access port is blocked
+                    f.inconsistent |= {f.native if f.oper_mode == "trunk" else f.access_vlan}
         vids = {v for d in self.devices.values() if d.is_switch for v in d.vlans}
         for v in sorted(vids):
             sw = [n for n, d in self.devices.items() if d.is_switch and v in d.vlans
@@ -476,7 +479,7 @@ class Network:
             ms.sort(key=lambda m: (m[0], m[1]), reverse=True)
             prev = [m for m in ms if self.hsrp_state.get((m[2], m[3], g)) == "Active"]
             act = prev[0] if prev else ms[0]
-            if act is not ms[0] and ms[0][4].preempt:
+            if act is not ms[0] and ms[0][4].preempt and ms[0][0] > act[0]:
                 act = ms[0]
             rest = [m for m in ms if m is not act]
             for m in ms:
