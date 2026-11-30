@@ -21,6 +21,9 @@ Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show the
 New extra tasks need human review like the rest of the bank.
 zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
+## Cloud branches waiting for review
+- `claude/project-thread-xdhkn9`: first-run guided tour (8 steps, spotlight on the sidebar, once per account, replay in Settings). Files: `frontend/src/components/tour/`, small hooks in `Layout.tsx` and `Settings.tsx`; the e2e `register()` helper now skips the tour. Vitest 17 and Playwright 6 passed in the cloud container.
+
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
