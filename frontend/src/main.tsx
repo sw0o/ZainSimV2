@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import { ErrorState, Loading, ToastHost } from './components/ui'
 import './index.css'
+import { Announcer } from './lib/a11y'
 import { ThemeProvider, useMe } from './lib/session'
 import Login from './pages/Login'
 
@@ -22,8 +23,8 @@ const Settings = lazy(() => import('./pages/Settings'))
 
 function App() {
   const me = useMe()
-  if (me.isPending) return <div className="grid h-full place-items-center text-muted">Starting ZainSim…</div>
-  if (me.isError) return <div className="mx-auto mt-24 max-w-lg"><ErrorState error={new Error('The ZainSim server is not responding. Run Start-ZainSim.command and try again.')} retry={() => me.refetch()} /></div>
+  if (me.isPending) return <div className="grid h-full place-items-center text-muted" role="status">Starting ZainSim…</div>
+  if (me.isError) return <main className="mx-auto mt-24 max-w-lg"><ErrorState error={new Error('The ZainSim server is not responding. Run Start-ZainSim.command and try again.')} retry={() => me.refetch()} /></main>
   if (!me.data) return <Login />
   return <Suspense fallback={<div className="p-8"><Loading /></div>}><Routes>
     <Route path="/attempt/:id" element={<Workspace />} />
@@ -33,4 +34,4 @@ function App() {
     </Route><Route path="*" element={<Navigate to="/" replace />} /></Routes></Suspense>
 }
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
-createRoot(document.getElementById('root')!).render(<StrictMode><QueryClientProvider client={qc}><ThemeProvider><ToastHost><BrowserRouter><App /></BrowserRouter></ToastHost></ThemeProvider></QueryClientProvider></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><QueryClientProvider client={qc}><ThemeProvider><Announcer><ToastHost><BrowserRouter><App /></BrowserRouter></ToastHost></Announcer></ThemeProvider></QueryClientProvider></StrictMode>)
