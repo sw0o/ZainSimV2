@@ -10,7 +10,8 @@ ROOT = Path(SPECPATH).parent
 if not (ROOT / "frontend" / "dist" / "index.html").exists():
     raise SystemExit("frontend/dist is missing: run 'npm ci && npm run build' in frontend/ first")
 VERSION = (ROOT / "backend" / "zainsim" / "config.py").read_text().split('VERSION = "')[1].split('"')[0]
-ICON = ROOT / "desktop" / "assets" / "icon.png"  # PyInstaller converts it to .icns/.ico (needs Pillow)
+ASSETS = ROOT / "desktop" / "assets"
+ICON = ASSETS / ("icon.icns" if sys.platform == "darwin" else "icon.ico")
 
 datas = [
     (str(ROOT / "frontend" / "dist"), "frontend/dist"),

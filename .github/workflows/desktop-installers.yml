@@ -1,0 +1,41 @@
+# Builds the ZainSim desktop installers: a macOS .dmg (Apple Silicon) and a Windows
+# setup .exe. Run it from the Actions tab ("Desktop installers" > Run workflow), or
+# push a tag like v1.0.1. The files appear under the run's Artifacts.
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [claude/project-thread-cslo4m]  # TEMP: test run, removed before merge
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: bash desktop/build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: ZainSim-macOS, path: dist/*.dmg, if-no-files-found: error }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Make sure Inno Setup is available
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - run: powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: ZainSim-Windows, path: dist/ZainSim-Setup-*.exe, if-no-files-found: error }
