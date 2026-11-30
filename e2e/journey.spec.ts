@@ -27,6 +27,8 @@ async function term(p: Page, dev: string, lines: string[]) {
   await p.waitForTimeout(250)
   for (const l of lines) { const done = p.waitForResponse((r) => r.url().endsWith('/exec')); await p.keyboard.type(l); await p.keyboard.press('Enter'); await done; await p.waitForTimeout(40) }
 }
+/** Options long enough that clicking them by exact text cannot hit another element. */
+const plain = (q: any) => q.body.options.every((o: any) => o.text.length > 3)
 /** Forms are ordered per attempt, so find the first task of a type (and filter) in the open attempt. */
 async function find(p: Page, ty: string, f = (_: any) => true): Promise<[number, any]> {
   const id = p.url().match(/\/attempt\/(\d+)/)![1]
@@ -51,7 +53,7 @@ test('full journey: registration to results', async ({ page: p }) => {
   await expect(p.getByRole('button', { name: 'Hint' })).toHaveCount(0)
 
   // single answer, with flag, confidence and a change of mind
-  let [n, q] = await find(p, 'single')
+  let [n, q] = await find(p, 'single', plain)
   await p.getByText(opt(q, q.body.options.find((o: any) => !q.key.correct.includes(o.id)).id), { exact: true }).click()
   await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click()
   await p.getByRole('radio', { name: 'Confidence 4 of 5' }).click(); await p.getByRole('button', { name: 'Flag' }).click(); await p.getByRole('button', { name: 'Not sure' }).click()
@@ -127,7 +129,7 @@ test('try mode: hint, check, pause, resume, retest and sign in again', async ({ 
   watch(p); await register(p, 'learner2')
   await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click()
   await expect(p.getByText('Question 1 of 120')).toBeVisible()
-  const [n, q] = await find(p, 'single')
+  const [n, q] = await find(p, 'single', plain)
   await p.getByRole('button', { name: 'Hint' }).click(); await expect(p.getByText('Assisted')).toBeVisible()
   await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await p.getByRole('button', { name: 'Check' }).click(); await expect(p.getByText('Correct.')).toBeVisible(); await shot(p, '30-try-check')
   await p.getByRole('button', { name: 'Pause' }).click(); await expect(p.getByRole('heading', { name: 'Paused' })).toBeVisible(); await shot(p, '31-paused')
@@ -143,7 +145,7 @@ test('try mode: hint, check, pause, resume, retest and sign in again', async ({ 
 
 test('autosave survives a lost connection', async ({ page: p, context }) => {
   await register(p, 'learner3'); await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click()
-  await expect(p.getByText('Question 1 of 120')).toBeVisible(); const [n, q] = await find(p, 'single')
+  await expect(p.getByText('Question 1 of 120')).toBeVisible(); const [n, q] = await find(p, 'single', plain)
   await context.setOffline(true); await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await expect(p.getByTestId('save-state')).toContainText('retrying')
   await context.setOffline(false); await saved(p); await p.reload(); await goto(p, n); await expect(p.locator('input[type=radio]:checked')).toHaveCount(1)
 })
