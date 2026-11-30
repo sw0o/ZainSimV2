@@ -90,6 +90,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(prog=APP)
     ap.add_argument("--browser", action="store_true", help="open the default browser instead of a window")
     ap.add_argument("--port", type=int, default=None)
+    ap.add_argument("--smoke", action="store_true", help="start, check that the interface is served, then exit (used by the build)")
     args, _ = ap.parse_known_args()
 
     data = Path(os.environ.get("ZAINSIM_DATA") or data_dir())
@@ -120,6 +121,13 @@ def main() -> int:
         logging.error("server did not become healthy")
         return 1
     logging.info("serving at %s", url)
+    if args.smoke:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as r:
+            ok = b'<div id="root">' in r.read()
+        logging.info("smoke test %s", "passed" if ok else "FAILED: interface not served")
+        server.should_exit = True
+        t.join(5)
+        return 0 if ok else 1
 
     window = not args.browser
     if window:
