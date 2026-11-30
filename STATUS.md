@@ -21,6 +21,8 @@ Next: (a) `seed.py` does not load `extra.json` yet, so the app does not show the
 New extra tasks need human review like the rest of the bank.
 zain said local work uses plan usage, not the cloud credit. GitHub repo sw0o/ZainSimV2 exists and is PUBLIC; nothing pushed, waiting for zain's answer.
 
+Accessibility pass (cloud thread): done on branch `claude/project-thread-rgl4i4`, PR open, waiting for zain to merge. Next: try it once with VoiceOver on the Mac. Notes in `docs/ACCESSIBILITY.md`.
+
 ## Facts to keep
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
 - The acceptance criterion "three independently validated trials" is not met.
