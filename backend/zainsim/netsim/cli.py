@@ -510,6 +510,12 @@ shw(EP, "show ip route")(lambda s: show.ip_route(s.net, s.d))
 shw(EP, "show ip route static")(lambda s: show.ip_route(s.net, s.d, "S"))
 shw(EP, "show ip route ospf")(lambda s: show.ip_route(s.net, s.d, "O"))
 shw(EP, "show ip route connected")(lambda s: show.ip_route(s.net, s.d, "C"))
+shw(EP, "show ip route rip")(lambda s: show.ip_route(s.net, s.d, "R"))
+shw(EP, "show ip route eigrp")(lambda s: show.ip_route(s.net, s.d, "D"))
+shw(EP, "show ip eigrp neighbors")(lambda s: show.eigrp_neighbors(s.net, s.d))
+shw(EP, "show ip eigrp topology")(lambda s: show.eigrp_topology(s.net, s.d))
+shw(EP, "show ip eigrp interfaces")(lambda s: show.eigrp_interfaces(s.net, s.d))
+shw(EP, "show ip rip database")(lambda s: show.rip_database(s.net, s.d))
 shw(EP, "show ip route <ip:IP>")(lambda s, ip: show.ip_route_lookup(s.net, s.d, ip))
 shw(EP, "show ip protocols")(lambda s: show.ip_protocols(s.net, s.d))
 shw(EP, "show ip ospf neighbor")(lambda s: show.ospf_neighbor(s.net, s.d))
@@ -1362,8 +1368,6 @@ def _simple(s, no, kind, asn):
         cur = SimpleProcess(kind, asn)
         s.d.simple.append(cur)
     s.mode, s.proc = "router", cur
-    if not s.quiet:
-        return f"(ZainSim note: {kind.upper()} configuration is stored but {kind.upper()} routes are not computed.)"
 
 
 @cmd("config", "router rip", no=True)
@@ -1408,6 +1412,11 @@ def _(s, no, a, w, ar):
 def _(s, no, a, w=""):
     if isinstance(s.proc, OspfProcess):
         raise CliError("% Incomplete command.")
+    if s.proc.kind == "rip":
+        if w:
+            raise CliError(INVALID)
+        from .dv import classful
+        a = str(classful(ipaddress.ip_network(f"{a}/32")).network_address)  # IOS stores the classful network
     _store(s, no, f"network {a} {w}".strip())
 
 
@@ -1425,6 +1434,9 @@ def _(s, no, r):
 @cmd("router", "passive-interface <i:IF>", no=True)
 def _(s, no, i):
     if isinstance(s.proc, SimpleProcess):
+        need_if(s, i)
+        if "passive-interface default" in s.proc.lines:
+            return _store(s, not no, f"no passive-interface {i}")
         return _store(s, no, f"passive-interface {i}")
     p = osp(s)
     need_if(s, i)
@@ -1436,6 +1448,9 @@ def _(s, no, i):
 
 @cmd("router", "passive-interface default", no=True)
 def _(s, no):
+    if isinstance(s.proc, SimpleProcess):
+        s.proc.lines[:] = [x for x in s.proc.lines if not x.startswith(("passive-interface ", "no passive-interface "))]
+        return None if no else _store(s, False, "passive-interface default")
     p = osp(s)
     p.passive_default = not no
     p.active_ifs, p.passive = set(), set()
@@ -1471,6 +1486,7 @@ def _(s, no, n):
 @cmd("router", "distance <n:INT>", no=True)
 def _(s, no, n):
     if isinstance(s.proc, SimpleProcess):
+        s.proc.lines[:] = [x for x in s.proc.lines if not x.startswith("distance ")]
         return _store(s, no, f"distance {n}")
     osp(s).distance = 110 if no else int(n)
 
@@ -1478,6 +1494,7 @@ def _(s, no, n):
 @cmd("router", "maximum-paths <n:INT>", no=True)
 def _(s, no, n):
     if isinstance(s.proc, SimpleProcess):
+        s.proc.lines[:] = [x for x in s.proc.lines if not x.startswith("maximum-paths ")]
         return _store(s, no, f"maximum-paths {n}")
     osp(s).max_paths = 4 if no else int(n)
 
@@ -1501,7 +1518,16 @@ def _rip():
                 if not isinstance(s.proc, SimpleProcess):
                     raise CliError(INVALID)
                 if base == "auto-summary":
+                    s.proc.lines[:] = [x for x in s.proc.lines if x not in ("auto-summary", "no auto-summary")]
                     return _store(s, False, "no auto-summary" if neg else "auto-summary")
+                if base == "version" and (s.proc.kind != "rip" or n not in ("1", "2")):
+                    raise CliError(INVALID)
+                if base == "version":
+                    s.proc.lines[:] = [x for x in s.proc.lines if not x.startswith("version ")]
+                if base == "variance" and (s.proc.kind != "eigrp" or not 1 <= int(n) <= 128):
+                    raise CliError(INVALID)
+                if base == "variance":
+                    s.proc.lines[:] = [x for x in s.proc.lines if not x.startswith("variance ")]
                 _store(s, neg, f"{base} {n}".strip())
             c.fn = fn
 

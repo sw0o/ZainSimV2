@@ -108,6 +108,7 @@ class SimProvider(LabProvider):
 
     def execute(self, key, device, line):
         self.tick(key)
+        self._labs[key][0].ensure()
         s = self._labs[key][1][device]
         out = s.execute(line)
         return {"output": out, "prompt": s.prompt}

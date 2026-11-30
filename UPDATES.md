@@ -1,5 +1,8 @@
 # Updates (newest first)
 
+## 2026-11-30 (cloud thread, branch `claude/project-thread-2asao4`)
+- Queue item 5 (lab engine) done on a branch, PR open: simulated clock; STP listening/learning/max age (50 s indirect, 30 s direct, PortFast and Rapid PVST+ immediate), `spanning-tree vlan X forward-time/max-age/hello-time`; OSPF adjacency states while forming and dead timer; RIP (v1/v2, hop count, split horizon, auto-summary, passive, default origination, invalid timer) and EIGRP (composite metric, FD/RD, successors, feasible successors, variance, hold timer, goodbye) computed; new shows `show ip eigrp neighbors/topology/interfaces`, `show ip rip database`, `show ip route rip/eigrp`. Grading uses the settled state. pytest 78 passed; content build 0 errors, bank unchanged. Interface not looked at.
+
 ## 2026-12-01
 - Added 97 generated practical tasks (extra pool), each run in the simulator at build time. Not loaded by the app yet. Work paused; push to GitHub waits for zain because the repo is public.
 - Reviewed the 191 conceptual questions against the notes text: no wrong key found, 11 items reworded, 7 page references corrected, doubtful ones listed in `docs/QUESTION_REVIEW.md`. Not independent human validation.

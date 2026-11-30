@@ -275,15 +275,17 @@ def ip_route(net: Network, d: Device, only: str | None = None) -> str:
                      else f"      {c.network_address}/{ms.pop()} is subnetted, {len({r.net for r in rs})} subnets")
         for r in rs:
             code = r.code
-            if r.code == "S" and r.net.prefixlen == 0:
-                code = "S*"
+            if r.code in ("S", "R", "D") and r.net.prefixlen == 0:
+                code = r.code + "*"
             head = f"{code:<9}{str(r.net)}"
             for i, (nh, ifn) in enumerate(r.hops):
                 if nh is None:
                     tail = f" is directly connected, {ifn}"
                 else:
-                    tail = f" [{r.ad}/{r.metric}] via {nh}" + (", 00:04:17" if r.code.startswith("O") else "") + \
-                           (f", {ifn}" if r.code.startswith("O") or any(s.exit_if and s.next_hop == nh for s in d.static) else "")
+                    dyn = r.code[0] in "ORD"
+                    age = ", 00:04:17" if r.code.startswith("O") else f", {route_age(net, r)}" if dyn else ""
+                    tail = f" [{r.ad}/{r.metric}] via {nh}{age}" + \
+                           (f", {ifn}" if dyn or any(s.exit_if and s.next_hop == nh for s in d.static) else "")
                 o.append((head if i == 0 else " " * len(head)) + tail)
     return "\n".join(o)
 
@@ -292,7 +294,9 @@ def ip_route_lookup(net: Network, d: Device, ip: str) -> str:
     r = net.lookup(d.name, ip)
     if not r:
         return "% Network not in table"
-    nm = {"C": "connected", "L": "connected", "S": "static"}.get(r.code, 'ospf')
+    nm = {"C": "connected", "L": "connected", "S": "static", "R": "rip"}.get(r.code[0], "ospf")
+    if r.code == "D":
+        nm = f"eigrp {net.eigrp[d.name]['proc'].asn}"
     o = [f"Routing entry for {r.net}", f'  Known via "{nm}", distance {r.ad}, metric {r.metric}', "  Routing Descriptor Blocks:"]
     for nh, ifn in r.hops:
         o.append(f"  * {nh}, via {ifn}" if nh else f"  * directly connected, via {ifn}")
@@ -390,7 +394,9 @@ def ospf_neighbor(net: Network, d: Device) -> str:
         return ""
     o = ["", f"{'Neighbor ID':<16}{'Pri':<6}{'State':<16}{'Dead Time':<12}{'Address':<16}Interface"]
     for n in sorted(ns, key=lambda n: (n.local_if, n.rid)):
-        o.append(f"{n.rid:<16}{n.priority:>3}   {n.state + '/' + ('  -' if n.role == '-' else n.role):<16}{'00:00:3' + str(len(n.rid) % 10):<12}{n.ip:<16}{n.local_if}")
+        h, dead = net.ospf_timers(d.interfaces[n.local_if])
+        left = dead - (net.now - n.lost) if n.lost is not None else dead - (int(net.now) + 3) % h  # hellos are not aligned with the clock
+        o.append(f"{n.rid:<16}{n.priority:>3}   {n.state + '/' + ('  -' if n.role == '-' else n.role):<16}{hms(left):<12}{n.ip:<16}{n.local_if}")
     return "\n".join(o)
 
 
@@ -433,7 +439,138 @@ def ip_protocols(net: Network, d: Device) -> str:
             o += ["  Passive Interface(s):"] + [f"    {x}" for x in pas]
         o += [f"  Distance: (default is 110)" if p.distance == 110 else f"  Distance: {p.distance} (default is 110)", ""]
     for s in d.simple:
-        o += [f'Routing Protocol is "{s.kind}{" " + str(s.asn) if s.asn else ""}"  (configuration only: ZainSim does not compute {s.kind.upper()} routes)'] + ["  " + x for x in s.lines]
+        o += rip_protocols(net, d) if s.kind == "rip" else eigrp_protocols(net, d, s)
+    return "\n".join(o)
+
+
+def hms(sec: float) -> str:
+    sec = max(0, int(sec))
+    return f"{sec // 3600:02d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
+
+
+def route_age(net: Network, r) -> str:
+    if r.code.startswith("R"):
+        return hms(int(net.now) % 30)  # time since the last periodic update
+    return hms(net.now - (r.since if r.since is not None else net.now))
+
+
+def _nets_and_passive(info) -> list[str]:
+    p = info["proc"]
+    o = ["  Routing for Networks:"]
+    for x in p.networks:
+        w = x.split()
+        o.append(f"    {w[0]}" if len(w) == 1 or p.kind == "rip" else f"    {w[0]} {w[1]}")
+    pas = sorted(p.passive & set(p.enabled)) if p.passive else []
+    if pas:
+        o += ["  Passive Interface(s):"] + [f"    {x}" for x in pas]
+    o += ["  Routing Information Sources:", f"    {'Gateway':<16}{'Distance':<14}Last Update"]
+    for n in info["nbrs"]:
+        last = int(net_now(info) - n["lost"]) if n["lost"] is not None else int(net_now(info)) % (30 if p.kind == "rip" else 5)
+        o.append(f"    {n['ip']:<16}{p.distance:<14}{hms(last)}")
+    return o
+
+
+def net_now(info):
+    return info["now"]
+
+
+def rip_protocols(net: Network, d: Device) -> list[str]:
+    info = net.rip.get(d.name)
+    if not info:
+        return ['Routing Protocol is "rip"', "  (inactive: no interface matches a network statement, or IP routing is off)", ""]
+    info["now"] = net.now
+    p = info["proc"]
+    send, recv = (str(p.version), str(p.version)) if p.version else ("1", "1 2")
+    o = ['Routing Protocol is "rip"', "  Outgoing update filter list for all interfaces is not set",
+         "  Incoming update filter list for all interfaces is not set",
+         f"  Sending updates every 30 seconds, next due in {30 - int(net.now) % 30} seconds",
+         "  Invalid after 180 seconds, hold down 180, flushed after 240", "  Redistributing: rip",
+         f"  Default version control: send version {send}, receive " + ("any version" if not p.version else f"version {recv}"),
+         f"    {'Interface':<22}{'Send':<6}{'Recv':<6}Triggered RIP  Key-chain"]
+    for ifn in sorted(p.enabled):
+        if ifn not in p.passive:
+            o.append(f"    {ifn:<22}{send:<6}{recv:<6}")
+    o += [f"  Automatic network summarization is {'in effect' if p.autosum else 'not in effect'}", f"  Maximum path: {p.max_paths}"]
+    o += _nets_and_passive(info)
+    o += [f"  Distance: (default is 120)" if p.distance == 120 else f"  Distance: {p.distance} (default is 120)", ""]
+    return o
+
+
+def eigrp_protocols(net: Network, d: Device, s) -> list[str]:
+    info = net.eigrp.get(d.name)
+    if not info or info["proc"].asn != s.asn:
+        return [f'Routing Protocol is "eigrp {s.asn}"', "  (inactive: no interface matches a network statement, or IP routing is off)", ""]
+    info["now"] = net.now
+    p = info["proc"]
+    o = [f'Routing Protocol is "eigrp {p.asn}"', "  Outgoing update filter list for all interfaces is not set",
+         "  Incoming update filter list for all interfaces is not set", "  Default networks flagged in outgoing updates",
+         "  Default networks accepted from incoming updates", f"  EIGRP-IPv4 Protocol for AS({p.asn})",
+         "    Metric weight K1=1, K2=0, K3=1, K4=0, K5=0", f"    Router-ID: {p.rid}", "    Topology : 0 (base)",
+         "      Active Timer: 3 min", f"      Distance: internal {p.distance} external 170", f"      Maximum path: {p.max_paths}",
+         "      Maximum hopcount 100", f"      Maximum metric variance {p.variance}", "",
+         f"  Automatic Summarization: {'enabled' if p.autosum else 'disabled'}", f"  Maximum path: {p.max_paths}"]
+    o += _nets_and_passive(info)
+    o += [f"  Distance: internal {p.distance} external 170", ""]
+    return o
+
+
+def eigrp_neighbors(net: Network, d: Device) -> str:
+    info = net.eigrp.get(d.name)
+    if not info:
+        return ""
+    o = [f"EIGRP-IPv4 Neighbors for AS({info['proc'].asn})",
+         f"{'H':<4}{'Address':<24}{'Interface':<23}{'Hold':>4} {'Uptime':<9}{'SRTT':>5}{'RTO':>6}  Q  Seq",
+         f"{'':<51}{'(sec)':>5}{'':<10}(ms){'':<7}Cnt Num"]
+    for h, n in enumerate(info["nbrs"]):
+        hold = 15 - (net.now - n["lost"]) if n["lost"] is not None else 15 - int(net.now) % 5
+        o.append(f"{h:<4}{n['ip']:<24}{short(n['if']):<23}{int(hold):>4} {hms(net.now - n['since']):<9}{1:>5}{100:>6}  0  {5 + h}")
+    return "\n".join(o)
+
+
+def eigrp_topology(net: Network, d: Device, all_links: bool = False) -> str:
+    info = net.eigrp.get(d.name)
+    if not info:
+        return ""
+    p = info["proc"]
+    o = [f"EIGRP-IPv4 Topology Table for AS({p.asn})/ID({p.rid})",
+         "Codes: P - Passive, A - Active, U - Update, Q - Query, R - Reply,",
+         "       r - reply Status, s - sia Status", ""]
+    for n in sorted(info["topo"], key=lambda n: (int(n.network_address), n.prefixlen)):
+        t = info["topo"][n]
+        o.append(f"P {n}, {len(t['succ'])} successors, FD is {t['fd']}")
+        if t["connected"]:
+            o.append(f"        via Connected, {t['succ'][0].lif}")
+            continue
+        from .dv import composite
+        for e in t["succ"] + t["fs"]:
+            o.append(f"        via {e.nh} ({composite(e.metric)}/{e.rd}), {e.lif}")
+    return "\n".join(o)
+
+
+def eigrp_interfaces(net: Network, d: Device) -> str:
+    info = net.eigrp.get(d.name)
+    if not info:
+        return ""
+    p = info["proc"]
+    o = [f"EIGRP-IPv4 Interfaces for AS({p.asn})", f"{'Interface':<13}{'Peers':>5}  Xmit Queue   PeerQ        Mean   Pacing Time   Multicast    Pending"]
+    for ifn in sorted(p.enabled):
+        if ifn in p.passive:
+            continue
+        peers = sum(1 for n in info["nbrs"] if n["if"] == ifn)
+        o.append(f"{short(ifn):<13}{peers:>5}        0/0       0/0           1       0/0            50           0")
+    return "\n".join(o)
+
+
+def rip_database(net: Network, d: Device) -> str:
+    info = net.rip.get(d.name)
+    if not info:
+        return ""
+    o = []
+    for r in sorted(net.rib[d.name], key=lambda r: (int(r.net.network_address), r.net.prefixlen)):
+        if r.code == "C" and r.hops[0][1] in info["proc"].enabled:
+            o += [f"{r.net}    directly connected, {r.hops[0][1]}"]
+        elif r.code.startswith("R"):
+            o += [f"{r.net}"] + [f"    [{r.metric}] via {nh}, {hms(int(net.now) % 30)}, {ifn}" for nh, ifn in r.hops]
     return "\n".join(o)
 
 

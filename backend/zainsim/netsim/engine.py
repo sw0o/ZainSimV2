@@ -7,6 +7,7 @@ import ipaddress
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 
+from .dv import compute as compute_dv
 from .model import Device, Interface, OspfProcess, if_type, parse_ifname
 
 STP_COST = [(10000, 2), (1000, 4), (100, 19), (10, 100)]
@@ -622,6 +623,7 @@ class Network:
                     elif self.ospf_net(f) != self.ospf_net(g):
                         n.routes = False
                     nbrs[dn].append(n)
+        self._ospf_timers(en, nbrs)
         # DR / BDR
         roles = {}
         for dn, ifs in en.items():
@@ -630,7 +632,7 @@ class Network:
                 if self.ospf_net(f) != "BROADCAST" or (dn, ifn) in roles:
                     continue
                 seg = [(dn, ifn)] + [(n.dev, n.remote_if) for n in nbrs[dn]
-                                     if n.local_if == ifn and self.ospf_net(self.ifc(n.dev, n.remote_if)) == "BROADCAST"]
+                                     if n.local_if == ifn and n.lost is None and self.ospf_net(self.ifc(n.dev, n.remote_if)) == "BROADCAST"]
 
                 def rank(x):
                     return (self.ifc(*x).ospf_priority, int(ipaddress.IPv4Address(en[x[0]][x[1]][0].active_rid)))
@@ -650,13 +652,50 @@ class Network:
         for dn, ns in nbrs.items():
             for n in ns:
                 f, g = self.ifc(dn, n.local_if), self.ifc(n.dev, n.remote_if)
-                if self.ospf_net(g) == "BROADCAST":
+                if self.ospf_net(g) == "BROADCAST" and n.lost is None:
                     n.role = roles.get((n.dev, n.remote_if), "DROTHER")
-                if self.ospf_net(f) == self.ospf_net(g) == "BROADCAST":
+                if n.lost is None and self.ospf_net(f) == self.ospf_net(g) == "BROADCAST":
                     mine = roles.get((dn, n.local_if), "DROTHER")
                     if mine == n.role == "DROTHER" and n.state == "FULL":
                         n.state = "2WAY"
         self.ospf_nbrs = nbrs
+
+    # adjacency formation after first hello (seconds): INIT, then EXSTART/EXCHANGE, LOADING, FULL
+    OSPF_FORM = ((2, "INIT"), (4, "EXSTART"), (6, "LOADING"))
+
+    def _ospf_timers(self, en, nbrs):
+        """Neighbour states over time. A new adjacency passes INIT, EXSTART and LOADING
+        before FULL and carries routes only when FULL. A neighbour that falls silent
+        while the local interface stays up is kept until the dead interval expires."""
+        old_since, old_lost = self._old.get("since", {}), self._old.get("lost", {})
+        live = set()
+        for dn, ns in nbrs.items():
+            for n in ns:
+                key = ("ospf", dn, n.local_if, n.rid)
+                live.add(key)
+                since = self.nbr_since[key] = old_since.get(key, self.now)
+                age = self.now - since
+                if n.state == "FULL":
+                    for lim, st in self.OSPF_FORM:
+                        if age < lim:
+                            n.state, n.routes = st, False
+                            break
+        for dn, ns in self._old.get("ospf", {}).items():
+            for n in ns:
+                key = ("ospf", dn, n.local_if, n.rid)
+                if key in live or dn not in en or n.local_if not in en[dn]:
+                    continue
+                p = en[dn][n.local_if][0]
+                if p.is_passive(n.local_if) or n.state not in ("FULL", "2WAY"):
+                    continue
+                lost = old_lost.get(key, self.now)
+                if self.now - lost >= self.ospf_timers(self.ifc(dn, n.local_if))[1]:
+                    continue
+                self.nbr_lost[key] = lost
+                self.nbr_since[key] = old_since.get(key, self.now)
+                n = copy.copy(n)
+                n.lost = lost
+                nbrs[dn].append(n)
 
     def _spf(self, src: str, originators: dict[str, int]):
         """Return {net: (cost, {(nh, if)}, code)} for src."""
@@ -722,13 +761,14 @@ class Network:
                     if p.default_originate == "always" or any(r.net == z for r in base[dn]):
                         orig[dn] = 1
         self.rib = {}
+        dv = (compute_dv(self, "rip"), compute_dv(self, "eigrp"))
         for dn, d in self.devices.items():
             ospf = []
             if self.ospf_en.get(dn):
                 p = next(iter(self.ospf_en[dn].values()))[0]
                 for net, (c, h, code) in self._spf(dn, orig).items():
                     ospf.append(Route(code, net, p.distance, c, sorted(h)[:p.max_paths]))
-            self.rib[dn] = self._static_rib(dn, ospf)
+            self.rib[dn] = self._static_rib(dn, ospf + dv[0].get(dn, []) + dv[1].get(dn, []))
 
     def _static_rib(self, dn, dynamic) -> list[Route]:
         d = self.devices[dn]
@@ -799,7 +839,7 @@ class Network:
     def converge(self):
         self._old = {"stp": self.stp_track, "rp": self.stp_rp, "since": self.nbr_since, "lost": self.nbr_lost,
                      "ospf": self.ospf_nbrs, "rx": self.dv_rx}
-        self.nbr_since, self.nbr_lost = {}, {}
+        self.nbr_since, self.nbr_lost, self.dv_rx = {}, {}, {}
         for _ in range(30):
             self._phys()
             self._bundles()
