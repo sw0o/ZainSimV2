@@ -21,7 +21,9 @@ async function inside(panel: any) {
   for (const n of nodes) { const r = (await n.boundingBox())!; expect(r.x).toBeGreaterThanOrEqual(b.x); expect(r.y).toBeGreaterThanOrEqual(b.y); expect(r.x + r.width).toBeLessThanOrEqual(b.x + b.width); expect(r.y + r.height).toBeLessThanOrEqual(b.y + b.height); expect(r.width).toBeGreaterThan(45) }
 }
 const saved = (p: Page) => expect(p.getByTestId('save-state')).toHaveText('Saved')
-async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible() }
+/** Wait for entrance animations to end, so measured positions (drags, port spots) do not move. */
+const still = (p: Page) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity))
+async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible(); await still(p) }
 async function term(p: Page, dev: string, lines: string[]) {
   await p.getByRole('tab', { name: dev, exact: true }).click()
   await p.waitForTimeout(250)
