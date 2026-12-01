@@ -8,7 +8,7 @@ import Choice from '../components/questions/Choice'
 import Dnd from '../components/questions/Dnd'
 import Dropdown from '../components/questions/Dropdown'
 import { Badge, Button, cx, ErrorState, Loading, Modal, Notice, Rich, useToast } from '../components/ui'
-import { roving, useAnnounce, usePageTitle } from '../lib/a11y'
+import { focusWhenFree, roving, useAnnounce, usePageTitle } from '../lib/a11y'
 import { api, ApiError, uid } from '../lib/api'
 import { incomplete, reviewSet } from '../lib/cert'
 import { clock, pages, PRACTICAL, TYPE } from '../lib/format'
@@ -113,7 +113,7 @@ export default function Workspace() {
     say(`Question ${p} of ${total.current}, ${TYPE[r.question.type] ?? r.question.type}${r.locked ? ', locked' : ''}${r.flagged ? ', flagged' : ''}.`)
     document.getElementById('qtop')?.scrollTo(0, 0)
     // Move focus to the new question so screen readers read it and Tab starts from the top.
-    requestAnimationFrame(() => document.getElementById('qstem')?.focus({ preventScroll: true }))
+    focusWhenFree('qstem')
   }, [id, say])
   const boot = useRef(false)
   useEffect(() => { if (boot.current) return; boot.current = true; load().then((a) => a && a.status === 'active' && openQ(a.current_pos)).catch(setErr) }, [load, openQ])
@@ -149,7 +149,7 @@ export default function Workspace() {
     setBusy(true)
     try { await auto.settle(); await send(pos); await openQ(p) } catch (e) { closed(e) } finally { setBusy(false) }
   }, [busy, att, auto, send, pos, openQ, closed])
-  const pause = async () => { try { await auto.settle(); await send(pos); await api(`/attempts/${id}/pause`, { method: 'POST' }); await load(); say('Paused. The session clock is stopped.'); requestAnimationFrame(() => document.getElementById('resume')?.focus()) } catch (e) { closed(e) } }
+  const pause = async () => { try { await auto.settle(); await send(pos); await api(`/attempts/${id}/pause`, { method: 'POST' }); await load(); say('Paused. The session clock is stopped.'); focusWhenFree('resume') } catch (e) { closed(e) } }
   const resume = async () => { try { await api(`/attempts/${id}/resume`, { method: 'POST' }); const a = await load(); if (a) await openQ(a.current_pos) } catch (e) { closed(e) } }
   const submit = async () => { setBusy(true); try { await auto.settle(); await send(pos); await api(`/attempts/${id}/submit`, { method: 'POST' }); nav(`/results/${id}`, { replace: true }) } catch (e) { closed(e) } finally { setBusy(false) } }
   const check = async () => { setBusy(true); try { await auto.settle(); const r = await api(`/attempts/${id}/q/${pos}/check`, { method: 'POST' }); setFb(r); say(r.evidence ? `Current score ${Math.round(r.score * 100)} percent. ${r.evidence.checks.filter((c: any) => c.passed).length} of ${r.evidence.checks.length} requirements pass.` : `${r.correct ? 'Correct.' : r.score > 0 ? `Partly correct, ${Math.round(r.score * 100)} percent.` : 'Not correct.'} ${(r.explanation ?? '').replace(/[`*]/g, '')}`); if (r.locked) { setQ((x: any) => ({ ...x, locked: true })); patch({ locked: true }) } setAtt((a: any) => ({ ...a, assisted: true })) } catch (e) { toast('err', (e as Error).message) } finally { setBusy(false) } }

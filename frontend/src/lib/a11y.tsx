@@ -59,3 +59,11 @@ export function roving(selected: number, onMove?: (i: number) => void, orientati
 export function usePageTitle(title: string | undefined) {
   useEffect(() => { if (title) document.title = `${title} · ZainSim` }, [title])
 }
+
+/** Focus an element once no dialog is open. A dialog that animates out keeps focus until it
+ *  really closes and then returns it to its opener, which would undo an earlier focus move. */
+export function focusWhenFree(id: string) {
+  let n = 0
+  const f = () => { if (document.querySelector('dialog[open]') && n++ < 90) { requestAnimationFrame(f); return } document.getElementById(id)?.focus({ preventScroll: true }) }
+  requestAnimationFrame(f)
+}
