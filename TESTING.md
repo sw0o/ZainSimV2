@@ -20,7 +20,7 @@ In a cloud container with a preinstalled Chromium, run Playwright with `PW_CHROM
 
 Extra backend suites: `test_cli_robustness.py` runs every simulator command pattern from each mode and fails on any Python exception; `test_bank_integrity.py` checks every bank item (including the extra pool) and grades every objective key; `test_scoring_properties.py` checks scoring, grading and mastery rules on random inputs with fixed seeds.
 
-Tests use temporary databases and port 3100; they never touch `data/`. Browser screenshots are written to `e2e/screenshots/`.
+Tests use temporary databases and port 3100; they never touch `data/`. Browser screenshots are written to `e2e/screenshots/`. `e2e/a11y.spec.ts` runs axe (WCAG A/AA) on every screen in both themes and walks the main tasks with the keyboard only; see `docs/ACCESSIBILITY.md`.
 
 Coverage: authentication, session persistence, guards, key secrecy for all 360 tasks, trial blueprint, every type (mouse, keyboard and terminal), autosave and lost connection, duplicates, event order, active-time cap, pause/resume, exam rules, forward-only, expiry with and without a client, immutability, assisted and repeat labels, export, backup, hand-calculated scores, partial credit, rubrics, every diagnostic label, segments, benchmarks, cross-trial validation, retests, lab replay, reset, isolation, simulator behaviour, migrations, versioning, and solving all 360 tasks through the API with their reference solutions.
 

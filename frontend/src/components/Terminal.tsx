@@ -5,11 +5,12 @@ import { useEffect, useRef } from 'react'
 
 export type Io = { exec: (line: string) => Promise<{ output: string; prompt: string }>; assist: (line: string) => Promise<{ help?: string; line?: string }> }
 /** Line-oriented terminal. `buffer` is the scrollback shown when the device is opened. */
-export default function Terminal({ device, prompt, buffer, io, onText, disabled, focusKey }: { focusKey?: number; device: string; prompt: string; buffer: string; io: Io; onText: (t: string) => void; disabled?: boolean }) {
+export default function Terminal({ device, prompt, buffer, io, onText, disabled, focusKey, onLeave, describedBy, autoFocus }: { autoFocus?: boolean; focusKey?: number; device: string; prompt: string; buffer: string; io: Io; onText: (t: string) => void; disabled?: boolean; onLeave?: () => void; describedBy?: string }) {
   const el = useRef<HTMLDivElement>(null)
-  const ref = useRef({ io, onText, prompt })
+  const ref = useRef({ io, onText, prompt, onLeave })
   ref.current.io = io
   ref.current.onText = onText
+  ref.current.onLeave = onLeave
   const term = useRef<XT | null>(null)
   useEffect(() => { term.current?.focus() }, [focusKey])
   useEffect(() => {
@@ -20,6 +21,11 @@ export default function Terminal({ device, prompt, buffer, io, onText, disabled,
     const fit = new FitAddon()
     t.loadAddon(fit)
     t.open(el.current!)
+    // Tab is command completion here, so it cannot move focus. Escape leaves the console instead,
+    // which keeps keyboard users from being trapped (WCAG 2.1.2).
+    t.attachCustomKeyEventHandler((e) => { if (e.key === 'Escape' && !e.ctrlKey && !e.altKey && !e.metaKey) { if (e.type === 'keydown') { e.preventDefault(); ref.current.onLeave ? ref.current.onLeave() : t.blur() } return false } return true })
+    const input = el.current!.querySelector('textarea')
+    if (input) { input.setAttribute('aria-label', `Console of ${device}. Type commands and press Enter.`); if (describedBy) input.setAttribute('aria-describedby', describedBy) }
     const doFit = () => { try { fit.fit() } catch { /* hidden */ } }
     doFit()
     const ro = new ResizeObserver(doFit)
@@ -70,9 +76,9 @@ export default function Terminal({ device, prompt, buffer, io, onText, disabled,
       if (data >= ' ' && !data.startsWith('\x1b')) { line = line.slice(0, pos) + data + line.slice(pos); pos++; if (pos === line.length) t.write(data); else redraw() }
     }
     const sub = t.onData(feed)
-    t.focus()
+    if (autoFocus) t.focus()
     return () => { alive = false; sub.dispose(); ro.disconnect(); t.dispose() }
     // eslint-disable-next-line
   }, [device, disabled])
-  return <div ref={el} className="h-full w-full overflow-hidden rounded-b-[10px] bg-inset" aria-label={`Console of ${device}`} data-testid="terminal" />
+  return <div ref={el} className="h-full w-full overflow-hidden rounded-b-[10px] bg-inset" data-testid="terminal" />
 }

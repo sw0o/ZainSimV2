@@ -34,6 +34,8 @@ Next if wanted: a cross-attempt progress report.
 ## Certification simulation (branch claude/project-thread-cz8q7i)
 Third start option "Certification sim" beside Exam Mode and Try Mode (desktop only). Stored as mode `exam` + nav_policy `cert`: one non-pausable clock, no exit button, Mark for review, review screen after the last item (review all / incomplete / marked, End review ends the exam), score report 300-1000 with practice pass mark 825 (not an official Cisco figure) and three blueprint sections. Code: `frontend/src/lib/cert.ts`, `components/ScoreReport.tsx`, `pages/Workspace.tsx`. Waiting on PR review.
 
+Accessibility pass (cloud thread): done on branch `claude/project-thread-rgl4i4`, PR open, waiting for zain to merge. Next: try it once with VoiceOver on the Mac. Notes in `docs/ACCESSIBILITY.md`.
+
 ## Facts to keep
 - Backup/restore and offline app shell are on branch `claude/project-thread-8ug7yv` (PR), not yet on main. Restore replaces every account and keeps a copy in `data/backups/`.
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.

@@ -11,7 +11,7 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 }
 :root {
-  --bg: #0B1120; --surface: #111C30; --raised: #17243C; --inset: #0D1628; --line: #22324F; --line2: #31456B;
+  --bg: #0B1120; --surface: #111C30; --raised: #17243C; --inset: #0D1628; --line: #22324F; --line2: #5A73A0;
   --ink: #F8FAFC; --ink2: #CBD5E1; --muted: #94A3B8; --primary: #2563EB; --primary-ink: #7CB0FF; --primary-soft: #14264A;
   --teal: #2DD4BF; --ok: #22C55E; --warn: #F59E0B; --err: #F87171; --ok-soft: #0F2A22; --warn-soft: #2B2313; --err-soft: #2E1721;
   --s1: #3B82F6; --s2: #D97706; --s3: #0D9488; --grid: #1E2D49; --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -12px rgb(0 0 0 / .5);
@@ -20,9 +20,9 @@
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #F3F6FB; --surface: #FFFFFF; --raised: #F7F9FD; --inset: #EEF2F8; --line: #DCE4F0; --line2: #BAC8DD;
+  --bg: #F3F6FB; --surface: #FFFFFF; --raised: #F7F9FD; --inset: #EEF2F8; --line: #DCE4F0; --line2: #7B8CA8;
   --ink: #0B1730; --ink2: #33435F; --muted: #55657F; --primary: #2563EB; --primary-ink: #1D4ED8; --primary-soft: #E6EEFE;
-  --teal: #0F766E; --ok: #15803D; --warn: #B45309; --err: #DC2626; --ok-soft: #E7F6EC; --warn-soft: #FDF3E1; --err-soft: #FDECEC;
+  --teal: #0F766E; --ok: #15703A; --warn: #A3480A; --err: #C42020; --ok-soft: #E7F6EC; --warn-soft: #FDF3E1; --err-soft: #FDECEC;
   --s1: #2563EB; --s2: #C2410C; --s3: #0D9488; --grid: #E6ECF5; --shadow: 0 1px 2px rgb(15 30 60 / .06), 0 8px 24px -14px rgb(15 30 60 / .18);
   --glass: rgb(255 255 255 / .62); --glass-strong: rgb(255 255 255 / .8); --glass-line: rgb(15 30 60 / .09); --glass-hi: rgb(255 255 255 / .85);
   --amb1: rgb(37 99 235 / .10); --amb2: rgb(13 148 136 / .07); --scrim: rgb(15 23 42 / .28);
@@ -33,6 +33,13 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
 button, [role="button"], select { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--primary-ink); outline-offset: 2px; border-radius: 6px; }
+/* Accessibility: line2 and the light ok/warn/err tones were raised to meet WCAG 1.4.3 / 1.4.11 (3:1 for control borders). */
+/* A focus ring that stays visible on coloured fills (primary buttons, selected chips). */
+.bg-primary:focus-visible, [aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
+/* xterm puts focus on a hidden textarea; ring the console instead. */
+.xterm.focus { box-shadow: inset 0 0 0 2px var(--primary-ink); }
+/* Windows High Contrast and other forced-colour modes: keep focus and selection visible. */
+@media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight; } [aria-pressed="true"], [aria-checked="true"] { outline: 2px solid Highlight; } }
 .tnum { font-variant-numeric: tabular-nums; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow); }
 .code { font-family: var(--font-mono); font-size: .88em; background: var(--inset); border: 1px solid var(--line); border-radius: 5px; padding: .05em .35em; }

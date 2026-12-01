@@ -23,7 +23,7 @@ async function inside(panel: any) {
 const saved = (p: Page) => expect(p.getByTestId('save-state')).toHaveText('Saved')
 /** Wait for entrance animations to end, so measured positions (drags, port spots) do not move. */
 const still = (p: Page) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity))
-async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible(); await still(p) }
+async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`, { exact: true })).toBeVisible(); await still(p) }
 async function term(p: Page, dev: string, lines: string[]) {
   await p.getByRole('tab', { name: dev, exact: true }).click()
   await p.waitForTimeout(250)
@@ -88,7 +88,7 @@ test('full journey: registration to results', async ({ page: p }) => {
   await saved(p); await shot(p, '09-dnd-order')
   // labels on a topology: select a role, then the port
   ;[n, q] = await find(p, 'dnd', (x) => x.body.spots)
-  for (const [i, t] of Object.entries(q.key.map)) { const lab = q.body.targets.find((x: any) => x.id === t).text, sp = q.body.items.find((x: any) => x.id === i).text; const chip = p.getByRole('button', { name: lab, exact: true }); if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click(); await p.getByRole('button', { name: new RegExp(`^${sp}: `) }).click() }
+  for (const [i, t] of Object.entries(q.key.map)) { const lab = q.body.targets.find((x: any) => x.id === t).text, sp = q.body.items.find((x: any) => x.id === i).text; const chip = p.getByRole('button', { name: lab, exact: true }); if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click(); await p.getByRole('button', { name: new RegExp(`^Port ${sp}: `) }).click() }
   await saved(p); await shot(p, '10-dnd-label')
   // exhibit with enlargement
   ;[n, q] = await find(p, 'exhibit', (x) => x.exhibits.some((e: any) => e.kind === 'topology'))
@@ -130,12 +130,12 @@ test('full journey: registration to results', async ({ page: p }) => {
 test('try mode: hint, check, pause, resume, retest and sign in again', async ({ page: p }) => {
   watch(p); await register(p, 'learner2')
   await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click()
-  await expect(p.getByText('Question 1 of 120')).toBeVisible()
+  await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible()
   const [n, q] = await find(p, 'single', plain)
   await p.getByRole('button', { name: 'Hint' }).click(); await expect(p.getByText('Assisted')).toBeVisible()
-  await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await p.getByRole('button', { name: 'Check' }).click(); await expect(p.getByText('Correct.')).toBeVisible(); await shot(p, '30-try-check')
+  await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await p.getByRole('button', { name: 'Check' }).click(); await expect(p.getByText('Correct.', { exact: true })).toBeVisible(); await shot(p, '30-try-check')
   await p.getByRole('button', { name: 'Pause' }).click(); await expect(p.getByRole('heading', { name: 'Paused' })).toBeVisible(); await shot(p, '31-paused')
-  await p.getByRole('button', { name: 'Resume' }).click(); await expect(p.getByText(`Question ${n} of 120`)).toBeVisible()
+  await p.getByRole('button', { name: 'Resume' }).click(); await expect(p.getByText(`Question ${n} of 120`, { exact: true })).toBeVisible()
   await p.getByRole('button', { name: 'Submit', exact: true }).click(); await p.getByRole('button', { name: 'Submit attempt' }).click()
   await expect(p.getByText('does not count for independent mastery')).toBeVisible()
   await p.goto('/skills'); await p.getByLabel('Select VLSM for retest').check(); await p.getByRole('button', { name: /Retest 1 selected/ }).click(); await expect(p.getByText('Targeted retest')).toBeVisible()
@@ -147,7 +147,7 @@ test('try mode: hint, check, pause, resume, retest and sign in again', async ({ 
 
 test('autosave survives a lost connection', async ({ page: p, context }) => {
   await register(p, 'learner3'); await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click()
-  await expect(p.getByText('Question 1 of 120')).toBeVisible(); const [n, q] = await find(p, 'single', plain)
+  await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible(); const [n, q] = await find(p, 'single', plain)
   await context.setOffline(true); await p.getByText(opt(q, q.key.correct[0]), { exact: true }).click(); await expect(p.getByTestId('save-state')).toContainText('retrying')
   await context.setOffline(false); await saved(p); await p.reload(); await goto(p, n); await expect(p.locator('input[type=radio]:checked')).toHaveCount(1)
 })
@@ -155,7 +155,7 @@ test('autosave survives a lost connection', async ({ page: p, context }) => {
 test('forward-only exam', async ({ page: p }) => {
   await register(p, 'learner4'); await p.getByRole('link', { name: 'Assessments' }).click(); await p.getByRole('button', { name: 'Exam Mode' }).nth(1).click(); await p.getByRole('radio', { name: 'Forward only' }).click(); await p.getByRole('button', { name: 'Start exam' }).click()
   await expect(p.getByRole('button', { name: 'Previous' })).toHaveCount(0)
-  await p.getByRole('button', { name: 'Submit and continue' }).click(); await expect(p.getByText('Question 2 of 120')).toBeVisible()
+  await p.getByRole('button', { name: 'Submit and continue' }).click(); await expect(p.getByText('Question 2 of 120', { exact: true })).toBeVisible()
   await p.getByRole('button', { name: 'Questions' }).click(); await expect(p.getByRole('button', { name: /^Question 1,/ })).toBeDisabled()
 })
 
@@ -163,7 +163,7 @@ test('layout: themes, sizes, no horizontal overflow', async ({ page: p }) => {
   watch(p); await register(p, 'learner5')
   for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]]) { await p.setViewportSize({ width: w, height: h }); for (const u of ['/', '/assessments', '/skills', '/benchmarks', '/labs', '/settings']) { await p.goto(u); await p.waitForTimeout(350); const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(over, `${u} at ${w}`).toBeLessThanOrEqual(0); if (w === 390 || w === 768) await shot(p, `40-${w}-${u.slice(1) || 'home'}`) } }
   await p.setViewportSize({ width: 1440, height: 900 }); await p.goto('/'); await p.getByRole('button', { name: 'Use light theme' }).click(); await p.goto('/assessments'); await p.waitForTimeout(400); await shot(p, '41-light-assessments')
-  await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click(); await expect(p.getByText('Question 1 of 120')).toBeVisible()
+  await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await p.getByRole('button', { name: 'Start session' }).click(); await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible()
   await find(p, 'lab'); await p.waitForTimeout(900); await shot(p, '42-light-lab')
   await find(p, 'exhibit'); await p.waitForTimeout(500); await shot(p, '43-light-exhibit')
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); await shot(p, '44-mobile-exam')
@@ -175,7 +175,7 @@ test('certification simulation: mark, review screen, score report', async ({ pag
   await register(p, 'certsim1'); await p.getByRole('link', { name: 'Assessments' }).click()
   await p.getByRole('button', { name: 'Certification sim' }).first().click(); await shot(p, '50-cert-start')
   await p.getByRole('button', { name: 'Start exam' }).click()
-  await expect(p.getByText('Question 1 of 120')).toBeVisible()
+  await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible()
   await expect(p.getByText(/Certification simulation/)).toBeVisible()
   for (const name of ['Pause', 'Questions', 'Leave to assessments', 'Hint', 'Check']) await expect(p.getByRole('button', { name, exact: true })).toHaveCount(0)
   await expect(p.getByRole('radiogroup', { name: /Confidence/ })).toHaveCount(0)
@@ -183,11 +183,11 @@ test('certification simulation: mark, review screen, score report', async ({ pag
   const id = p.url().split('/').at(-1)
   expect((await p.request.post(`/api/attempts/${id}/q/120/open`, { headers: { 'X-ZainSim': '1' } })).ok()).toBeTruthy()
   p.on('dialog', (d) => d.accept())
-  await p.reload(); await expect(p.getByText('Question 120 of 120')).toBeVisible()
+  await p.reload(); await expect(p.getByText('Question 120 of 120', { exact: true })).toBeVisible()
   await p.locator('footer').getByRole('button', { name: 'Review screen' }).click()
   await expect(p.getByTestId('review-screen')).toBeVisible(); await expect(p.getByText('1 marked for review')).toBeVisible(); await shot(p, '52-cert-review')
   await p.getByRole('button', { name: 'Review marked (1)' }).click()
-  await expect(p.getByText('Question 1 of 120')).toBeVisible(); await expect(p.getByText('Reviewing 1 of 1')).toBeVisible()
+  await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible(); await expect(p.getByText('Reviewing 1 of 1')).toBeVisible()
   await p.locator('footer').getByRole('button', { name: 'Review screen' }).click()
   await p.getByRole('button', { name: 'End review' }).click(); await p.getByRole('button', { name: 'End exam' }).click()
   await expect(p.getByTestId('score-report')).toBeVisible(); await expect(p.getByTestId('grade')).toHaveText('FAIL')
