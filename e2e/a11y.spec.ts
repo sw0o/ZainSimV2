@@ -26,10 +26,12 @@ async function find(p: Page, ty: string, f = (_: any) => true): Promise<[number,
   }
   throw new Error(`no ${ty} task in this attempt`)
 }
+/** Wait for entrance animations to end: contrast measured mid-fade is not what the learner reads. */
+const still = (p: Page) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity))
 async function axe(p: Page, where: string, found: string[]) {
   for (const theme of ['dark', 'light']) {
     await p.evaluate((t) => { if (t === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme }, theme)
-    await p.waitForTimeout(150)
+    await p.waitForTimeout(150); await still(p)
     const r = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     for (const v of r.violations) for (const n of v.nodes) found.push(`${where} (${theme}) ${v.id}: ${n.target.join(' ')}`)
   }
