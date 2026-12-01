@@ -6,6 +6,8 @@
 - Exam generation: trial attempts are reordered every time and repeats swap seen single-choice and practical tasks for unseen ones of the same skill; new 120-task Mixed exam from the whole bank, unseen first. Extra practical pool now loaded. pytest 65 passed.
 ## 2026-11-30 (cloud thread)
 - Added the Certification simulation mode zain asked for (Pearson VUE style practice sitting). pytest 61, Vitest 14, Playwright 6 passed; review screen and score report screenshots checked by eye (`e2e/screenshots/50-53`).
+## 2026-11-30 (cloud branch `claude/project-thread-xdhkn9`)
+- Added a first-run guided tour: 8 short steps (welcome, dashboard, assessments, inside an attempt, skills, results and benchmarks, lab engine, settings) with a spotlight on each sidebar item. Opens once per account (flag kept in this browser's localStorage), skippable with Escape, keyboard friendly, replay from Settings. New tests: `tour.test.tsx` (6) and `e2e/tour.spec.ts`; `journey.spec.ts` now closes the tour after sign-up. Checked on screen at 1440x900 dark and light and at 390x844.
 
 ## 2026-12-01
 - CI added (branch `claude/project-thread-y2mibp`): GitHub Actions runs lint, bank rebuild, pytest on Python 3.11 and 3.13, Vitest, typecheck, build and Playwright on every pull request. New tests found and fixed two bugs: `vlan 1002` / `no vlan 1` crashed the simulator, and `labs/checks.py` did not parse on Python 3.11. pytest now 2521 passed.

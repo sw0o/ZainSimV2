@@ -12,7 +12,11 @@ async function register(p: Page, name: string) {
   await p.getByRole('radio', { name: 'Create account' }).click()
   await p.getByLabel('Username').fill(name); await p.getByLabel('Display name').fill('Test Learner'); await p.getByLabel(/Password/).fill('e2e-generated-pass')
   await p.getByRole('button', { name: 'Create account', exact: true }).click()
-  await expect(p.getByRole('heading', { name: /Welcome/ })).toBeVisible()
+  // A new account sees the guided tour once (covered in tour.spec.ts); close it here.
+  await expect(p.getByRole('dialog', { name: 'Welcome to ZainSim' })).toBeVisible()
+  await p.getByRole('button', { name: 'Skip tour' }).click()
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await expect(p.getByRole('heading', { name: /^Welcome,/ })).toBeVisible()
 }
 /** Every device must be drawn fully inside its topology panel and be readable. */
 async function inside(panel: any) {

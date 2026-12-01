@@ -10,7 +10,10 @@ const said = (p: Page) => p.getByTestId('announce-polite')
 async function register(p: Page, name: string) {
   await p.goto('/'); await p.getByRole('radio', { name: 'Create account' }).click()
   await p.getByLabel('Username').fill(name); await p.getByLabel('Display name').fill('Keyboard User'); await p.getByLabel(/Password/).fill('e2e-generated-pass')
-  await p.getByRole('button', { name: 'Create account', exact: true }).click(); await expect(p.getByRole('heading', { name: /Welcome/ })).toBeVisible()
+  await p.getByRole('button', { name: 'Create account', exact: true }).click()
+  // A new account sees the guided tour once; close it with the keyboard.
+  await expect(p.getByRole('dialog', { name: 'Welcome to ZainSim' })).toBeVisible(); await p.keyboard.press('Escape'); await expect(p.getByRole('dialog')).toHaveCount(0)
+  await expect(p.getByRole('heading', { name: /^Welcome,/ })).toBeVisible()
 }
 async function goto(p: Page, n: number) { await p.getByRole('button', { name: 'Questions' }).click(); await p.getByRole('button', { name: new RegExp(`^Question ${n},`) }).click(); await expect(p.getByText(`Question ${n} of 120`, { exact: true })).toBeVisible(); await p.waitForTimeout(500) }
 /** Forms are ordered per attempt, so find the first task of a type (and filter) in the open attempt. */
@@ -36,7 +39,8 @@ test('axe finds no WCAG A/AA violations on any screen, in either theme', async (
   const found: string[] = []
   await p.goto('/'); await p.waitForTimeout(500); await axe(p, 'sign-in', found)
   await register(p, 'axe1')
-  for (const u of ['/', '/assessments', '/skills', '/benchmarks', '/labs', '/settings']) { await p.goto(u); await p.waitForTimeout(900); await axe(p, u, found) }
+  for (const u of ['/', '/assessments', '/study', '/report', '/skills', '/benchmarks', '/labs', '/settings']) { await p.goto(u); await p.waitForTimeout(900); await axe(p, u, found) }
+  await p.getByRole('button', { name: 'Replay the tour' }).click(); await expect(p.getByRole('dialog', { name: 'Welcome to ZainSim' })).toBeVisible(); await p.waitForTimeout(500); await axe(p, 'tour', found); await p.keyboard.press('Escape')
   await p.goto('/assessments'); await p.getByRole('button', { name: 'Try Mode' }).nth(0).click(); await axe(p, 'start dialog', found)
   await p.getByRole('button', { name: 'Start session' }).click(); await expect(p.getByText('Question 1 of 120', { exact: true })).toBeVisible()
   await p.getByRole('button', { name: 'Questions' }).click(); await p.waitForTimeout(300); await axe(p, 'navigator', found); await p.keyboard.press('Escape')

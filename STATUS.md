@@ -36,6 +36,9 @@ Third start option "Certification sim" beside Exam Mode and Try Mode (desktop on
 
 Accessibility pass (cloud thread): done on branch `claude/project-thread-rgl4i4`, PR open, waiting for zain to merge. Next: try it once with VoiceOver on the Mac. Notes in `docs/ACCESSIBILITY.md`.
 
+## Cloud branches waiting for review
+- `claude/project-thread-xdhkn9`: first-run guided tour (8 steps, spotlight on the sidebar, once per account, replay in Settings). Files: `frontend/src/components/tour/`, small hooks in `Layout.tsx` and `Settings.tsx`; the e2e `register()` helper now skips the tour. Vitest 17 and Playwright 6 passed in the cloud container.
+
 ## Facts to keep
 - Backup/restore and offline app shell are on branch `claude/project-thread-8ug7yv` (PR), not yet on main. Restore replaces every account and keeps a copy in `data/backups/`.
 - Content: 360 trial tasks (46 checked by oracle, 123 by the simulator, 191 author-reviewed), 246 retest items.
