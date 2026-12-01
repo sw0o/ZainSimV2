@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import mimetypes
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -12,8 +13,11 @@ from . import config
 from .api import r
 from .db import SessionLocal
 from .exam.service import sweep
+from .report.routes import r as report_routes
+from .study.routes import r as study_routes
 
 log = logging.getLogger("zainsim")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
 @contextlib.asynccontextmanager
@@ -55,6 +59,8 @@ async def guard(request: Request, call_next):
 
 
 app.include_router(r)
+app.include_router(report_routes)
+app.include_router(study_routes)
 
 
 @app.get("/{path:path}", include_in_schema=False)
@@ -63,7 +69,7 @@ def spa(path: str):
         return JSONResponse({"detail": "Not found."}, 404)
     f = (config.DIST / path).resolve()
     if path and f.is_file() and f.is_relative_to(config.DIST.resolve()):
-        h = {"Cache-Control": "public, max-age=31536000, immutable"} if path.startswith("assets/") else {}
+        h = {"Cache-Control": "public, max-age=31536000, immutable"} if path.startswith("assets/") else {"Cache-Control": "no-cache"} if path in ("sw.js", "manifest.webmanifest") else {}
         return FileResponse(f, headers=h)
     idx = config.DIST / "index.html"
     if not idx.exists():

@@ -11,17 +11,21 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 }
 :root {
-  --bg: #0B1120; --surface: #111C30; --raised: #17243C; --inset: #0D1628; --line: #22324F; --line2: #31456B;
+  --bg: #0B1120; --surface: #111C30; --raised: #17243C; --inset: #0D1628; --line: #22324F; --line2: #5A73A0;
   --ink: #F8FAFC; --ink2: #CBD5E1; --muted: #94A3B8; --primary: #2563EB; --primary-ink: #7CB0FF; --primary-soft: #14264A;
   --teal: #2DD4BF; --ok: #22C55E; --warn: #F59E0B; --err: #F87171; --ok-soft: #0F2A22; --warn-soft: #2B2313; --err-soft: #2E1721;
   --s1: #3B82F6; --s2: #D97706; --s3: #0D9488; --grid: #1E2D49; --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -12px rgb(0 0 0 / .5);
+  --glass: rgb(17 28 48 / .62); --glass-strong: rgb(17 28 48 / .78); --glass-line: rgb(148 178 230 / .14); --glass-hi: rgb(255 255 255 / .07);
+  --amb1: rgb(37 99 235 / .16); --amb2: rgb(45 212 191 / .08); --scrim: rgb(3 7 18 / .5);
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #F3F6FB; --surface: #FFFFFF; --raised: #F7F9FD; --inset: #EEF2F8; --line: #DCE4F0; --line2: #BAC8DD;
+  --bg: #F3F6FB; --surface: #FFFFFF; --raised: #F7F9FD; --inset: #EEF2F8; --line: #DCE4F0; --line2: #7B8CA8;
   --ink: #0B1730; --ink2: #33435F; --muted: #55657F; --primary: #2563EB; --primary-ink: #1D4ED8; --primary-soft: #E6EEFE;
-  --teal: #0F766E; --ok: #15803D; --warn: #B45309; --err: #DC2626; --ok-soft: #E7F6EC; --warn-soft: #FDF3E1; --err-soft: #FDECEC;
+  --teal: #0F766E; --ok: #15703A; --warn: #A3480A; --err: #C42020; --ok-soft: #E7F6EC; --warn-soft: #FDF3E1; --err-soft: #FDECEC;
   --s1: #2563EB; --s2: #C2410C; --s3: #0D9488; --grid: #E6ECF5; --shadow: 0 1px 2px rgb(15 30 60 / .06), 0 8px 24px -14px rgb(15 30 60 / .18);
+  --glass: rgb(255 255 255 / .62); --glass-strong: rgb(255 255 255 / .8); --glass-line: rgb(15 30 60 / .09); --glass-hi: rgb(255 255 255 / .85);
+  --amb1: rgb(37 99 235 / .10); --amb2: rgb(13 148 136 / .07); --scrim: rgb(15 23 42 / .28);
   color-scheme: light;
 }
 html, body, #root { height: 100%; }
@@ -29,16 +33,95 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
 button, [role="button"], select { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--primary-ink); outline-offset: 2px; border-radius: 6px; }
+/* Accessibility: line2 and the light ok/warn/err tones were raised to meet WCAG 1.4.3 / 1.4.11 (3:1 for control borders). */
+/* A focus ring that stays visible on coloured fills (primary buttons, selected chips). */
+.bg-primary:focus-visible, [aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
+/* xterm puts focus on a hidden textarea; ring the console instead. */
+.xterm.focus { box-shadow: inset 0 0 0 2px var(--primary-ink); }
+/* Windows High Contrast and other forced-colour modes: keep focus and selection visible. */
+@media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight; } [aria-pressed="true"], [aria-checked="true"] { outline: 2px solid Highlight; } }
 .tnum { font-variant-numeric: tabular-nums; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow); }
 .code { font-family: var(--font-mono); font-size: .88em; background: var(--inset); border: 1px solid var(--line); border-radius: 5px; padding: .05em .35em; }
 .scroll::-webkit-scrollbar { width: 10px; height: 10px; } .scroll::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
-.rise { animation: rise .24s ease-out both; }
 @keyframes pulse2 { 50% { opacity: .45 } } .skeleton { animation: pulse2 1.4s infinite; background: var(--raised); border-radius: 10px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .react-flow { --xy-background-color: transparent; background: transparent !important; }
 .react-flow__attribution { display: none; }
 .react-flow__controls { box-shadow: none !important; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .react-flow__controls-button { background: var(--raised) !important; border-color: var(--line) !important; color: var(--ink2) !important; fill: var(--ink2) !important; }
 .xterm { height: 100%; padding: 10px 12px; } .xterm-viewport { background: transparent !important; }
+
+/* ---------- Motion and glass (Liquid Glass style) ----------
+   Springs are pre-computed damped-spring curves (CSS linear()), so motion settles
+   like a physical object instead of stopping on a fixed bezier.
+   --spring: slight overshoot, for things that move into place (indicators, pops).
+   --spring-soft: no visible overshoot, for content and surfaces. */
+:root {
+  --spring: linear(0, 0.033, 0.116, 0.228, 0.352, 0.477, 0.594, 0.7, 0.79, 0.865, 0.924, 0.969, 1.001, 1.024, 1.037, 1.044, 1.046, 1.044, 1.041, 1.036, 1.03, 1.024, 1.019, 1.014, 1.01, 1.006, 1.003, 1.001, 1);
+  --spring-soft: linear(0, 0.044, 0.146, 0.274, 0.405, 0.529, 0.638, 0.73, 0.805, 0.863, 0.908, 0.941, 0.965, 0.982, 0.993, 0.999, 1.003, 1.006, 1.006, 1.006, 1.006, 1.005, 1.004, 1.003, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --d-spring: 560ms; --d-fast: 160ms; --d-med: 260ms;
+}
+/* Ambient light behind translucent surfaces; fixed so it never scrolls or repaints. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60vw 50vh at 8% -10%, var(--amb1), transparent 70%), radial-gradient(50vw 45vh at 100% 110%, var(--amb2), transparent 70%); }
+#root { isolation: isolate; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 var(--glass-hi); }
+.glass-strong { background: var(--glass-strong); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 60px -20px rgb(0 0 0 / .45); }
+.glass-line { border-color: var(--glass-line) !important; }
+
+/* Entrances: content materialises (fade + lift + de-blur) on a soft spring. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.985); filter: blur(6px) } to { opacity: 1; transform: none; filter: none } }
+.rise { animation: rise var(--d-spring) var(--spring-soft) both; }
+.page > * { animation: rise var(--d-spring) var(--spring-soft) both; }
+.page > :nth-child(2) { animation-delay: 40ms } .page > :nth-child(3) { animation-delay: 80ms } .page > :nth-child(4) { animation-delay: 120ms }
+.page > :nth-child(5) { animation-delay: 160ms } .page > :nth-child(n+6) { animation-delay: 200ms }
+/* Grids of cards cascade one after another. */
+.page .cascade > * { animation: rise var(--d-spring) var(--spring-soft) both; }
+.page .cascade > :nth-child(2) { animation-delay: 70ms } .page .cascade > :nth-child(3) { animation-delay: 110ms } .page .cascade > :nth-child(n+4) { animation-delay: 150ms }
+
+/* Press feedback: controls dip slightly and spring back. */
+.press { transition: transform var(--d-spring) var(--spring), filter var(--d-fast) ease, background-color var(--d-fast) ease, color var(--d-fast) ease, border-color var(--d-fast) ease, box-shadow var(--d-med) var(--ease-out); }
+.press:active:not(:disabled) { transform: scale(.965); transition-duration: 90ms, var(--d-fast), var(--d-fast), var(--d-fast), var(--d-fast), var(--d-med); }
+a.card, .lift { transition: transform var(--d-spring) var(--spring-soft), box-shadow var(--d-med) var(--ease-out), border-color var(--d-fast) ease; }
+a.card:hover, .lift:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--glass-hi), 0 14px 34px -16px rgb(0 0 0 / .45); }
+
+/* Sliding selection indicators (nav pill, segmented control thumb). */
+.indicator { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0;
+  transition: transform var(--d-spring) var(--spring), width var(--d-spring) var(--spring), height var(--d-spring) var(--spring), opacity var(--d-fast) ease; }
+.indicator[data-ready] { opacity: 1; }
+.indicator[data-instant] { transition: none; }
+
+/* A checked mark pops in. */
+@keyframes pop { 0% { transform: scale(.6); opacity: .4 } 100% { transform: scale(1); opacity: 1 } }
+.pop { animation: pop 420ms var(--spring) both; }
+
+/* Dialogs: glass sheet scales up from slightly behind while the scrim blurs the app.
+   Closing sets data-closing first, plays the exit, then closes (see Modal in ui.tsx). */
+@keyframes sheet-in { from { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(4px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes sheet-out { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(8px) scale(.97); filter: blur(3px) } }
+@keyframes scrim-in { from { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none } }
+@keyframes scrim-out { to { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none } }
+dialog.sheet[open] { animation: sheet-in var(--d-spring) var(--spring-soft) both; }
+dialog.sheet[open][data-closing] { animation: sheet-out 200ms var(--ease-out) both; }
+dialog.sheet::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); animation: scrim-in var(--d-med) ease both; }
+dialog.sheet[data-closing]::backdrop { animation: scrim-out 200ms ease both; }
+
+/* Toasts slide in from the edge and leave the same way. */
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(.94); filter: blur(4px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(24px) scale(.96); filter: blur(3px) } }
+.toast-in { animation: toast-in var(--d-spring) var(--spring) both; }
+.toast-out { animation: toast-out 220ms var(--ease-out) both; }
+
+/* Progress fills glide on a soft spring. */
+.fill { transition: width 700ms var(--spring-soft), background-color var(--d-med) ease; }
+/* Smooth theme switch. */
+html.theme-fade, html.theme-fade * { transition: background-color 320ms ease, border-color 320ms ease, color 320ms ease !important; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.sheet::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / .6); }
+}

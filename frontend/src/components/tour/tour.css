@@ -1,0 +1,22 @@
+/* Guided tour. Separate file so the tour stays self-contained. */
+.tour-spot {
+  box-shadow: 0 0 0 200vmax rgb(4 9 20 / .66);
+  outline: 2px solid var(--primary-ink); outline-offset: 0;
+  transition: left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), width .42s cubic-bezier(.2,.8,.2,1), height .42s cubic-bezier(.2,.8,.2,1), border-radius .42s, outline-color .3s;
+  animation: tour-dim .35s ease-out both;
+}
+[data-theme="light"] .tour-spot { box-shadow: 0 0 0 200vmax rgb(11 23 48 / .48); }
+.tour-card {
+  padding: 20px 20px 16px; border-radius: 18px; color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line2) 70%, transparent);
+  box-shadow: 0 24px 60px -18px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .04) inset;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  transition: left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), opacity .25s;
+  animation: tour-pop .38s cubic-bezier(.2,.9,.25,1.15) both;
+}
+.tour-icon { background: linear-gradient(135deg, var(--primary) 0%, #4F7DF5 55%, var(--teal) 140%); box-shadow: 0 6px 18px -6px var(--primary); }
+.tour-step { animation: tour-step .3s ease-out both; }
+@keyframes tour-dim { from { box-shadow: 0 0 0 200vmax rgb(4 9 20 / 0); } }
+@keyframes tour-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tour-step { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: none; } }

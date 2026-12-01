@@ -31,7 +31,7 @@ def _(net: Network, c):
         n = net.clone()
         for dev, ifn in fails:
             n.ifc(dev, parse_ifname(ifn)).shutdown = True
-        n.converge()
+        n.settle()
     ok, why = n.ping(c["from"], c["to"], c.get("src"))
     return ok == c.get("expect", True), f"ping {c['from']} -> {c['to']}: {why}"
 
@@ -43,7 +43,7 @@ def _(net, c):
         n = net.clone()
         for dev, ifn in c["fail"]:
             n.ifc(dev, parse_ifname(ifn)).shutdown = True
-        n.converge()
+        n.settle()
     ifn, _w = n.next_hop(c["from"], None, c["to"])
     src = n.ifc(c["from"], ifn).ip if ifn else None
     ok, path, why, _i = n.trace(c["from"], c["to"], src)
@@ -71,7 +71,7 @@ def _(net, c):
 def _(net, c):
     v = net.devices[c["device"]].vlans.get(c["vid"])
     ok = v is not None and not v.shutdown and (c.get("name") is None or v.name.lower() == c["name"].lower())
-    return ok, f"{c['device']} VLAN {c["vid"]}: {v.name if v else 'missing'}"
+    return ok, f"{c['device']} VLAN {c['vid']}: {v.name if v else 'missing'}"
 
 
 @kind("route")
@@ -98,7 +98,7 @@ def _(net, c):
     n = net.clone()
     for dev, ifn in c["fail"]:
         n.ifc(dev, parse_ifname(ifn)).shutdown = True
-    n.converge()
+    n.settle()
     return KINDS["route"](n, c)
 
 
@@ -225,6 +225,10 @@ def run_check(net: Network, c: dict) -> tuple[bool, str]:
 
 
 def run_checks(net: Network, checks: list[dict]) -> list[dict]:
+    """Checks judge the converged network: timers are fast-forwarded on a copy, so a
+    candidate who submits while STP is still listening is graded on the final state."""
+    net = net.clone()
+    net.settle()
     out = []
     for c in checks:
         ok, ev = run_check(net, c)

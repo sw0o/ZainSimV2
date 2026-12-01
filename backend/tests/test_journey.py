@@ -18,8 +18,10 @@ def test_perfect_trials_validate_across_trials(user, db):
     assert any("Mastered" in x["labels"] for x in s) and all(x["why"] for x in s)
     # a repeated perfect attempt must not count as new independent evidence
     obs = {x["code"]: x["observations"] for x in s}
+    # (Repeat forms swap seen tasks for unseen ones; only the tasks seen before are solved here.)
     a = start(user, 1, "exam")
-    solve(user, db, a, range(1, 6))
+    old = [i["pos"] for i in user.get(f"/api/attempts/{a}").json()["items"] if i["type"] not in ("single", "config", "troubleshoot", "lab")][:5]
+    solve(user, db, a, old)
     user.post(f"/api/attempts/{a}/submit")
     assert {x["code"]: x["observations"] for x in user.get("/api/analytics/skills").json()["skills"]} == obs
     assert user.get("/api/analytics/benchmarks").json()["cross_trial"]["validated"]

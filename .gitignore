@@ -10,3 +10,10 @@ test-results/
 playwright-report/
 .DS_Store
 .run/
+.coverage
+
+# Desktop app build output
+/build/
+/dist/
+/desktop/build/
+/.venv-desktop/

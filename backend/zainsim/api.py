@@ -1,27 +1,30 @@
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
 import json
-import sqlite3
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
+from . import backup as bk
 from . import config
 from .analytics import engine as an
 from .auth import service as auth
 from .auth.service import current_user
 from .content.taxonomy import DOMAINS
 from .db import get_db
+from .exam import generator as gen
 from .exam import service as ex
 from .labs.provider import SIM, capabilities
 from .models import (AnswerRevision, Attempt, AttemptQuestion, AttemptScore, BenchmarkResult, InteractionEvent, LabDefinition, LabInstance, Question, QuestionScore,
@@ -52,18 +55,67 @@ def status(db: Session = DB, u: User = ME):
 
 @r.get("/system/backup")
 def backup(u: User = ME):
-    if not config.DB_URL.startswith("sqlite:///"):
-        raise HTTPException(409, "Backup download is available for SQLite only.")
+    try:
+        bk.live_path()
+    except bk.BackupError as e:
+        raise HTTPException(409, str(e))
     tmp = Path(tempfile.mkstemp(suffix=".db")[1])
-    src = sqlite3.connect(config.DB_URL.removeprefix("sqlite:///"))
-    dst = sqlite3.connect(tmp)
-    src.backup(dst)
-    # A downloaded copy must not carry live sign-in tokens.
-    dst.execute("DELETE FROM auth_sessions")
-    dst.commit()
-    dst.close()
-    src.close()
+    bk.snapshot(tmp)  # A downloaded copy never carries live sign-in tokens.
     return FileResponse(tmp, filename=time.strftime("zainsim-backup-%Y%m%d-%H%M%S.db"), background=BackgroundTask(tmp.unlink))
+
+
+@r.get("/system/backups")
+def backups(u: User = ME):
+    """Safety copies kept on this Mac (pre-restore and pre-install)."""
+    return {"folder": str(bk.backups_dir()), "files": bk.list_backups()}
+
+
+async def _upload(request: Request) -> Path:
+    n = int(request.headers.get("content-length") or 0)
+    if n > bk.MAX_BYTES:
+        raise HTTPException(413, "The file is larger than 512 MB.")
+    tmp = Path(tempfile.mkstemp(suffix=".db")[1])
+    size = 0
+    with tmp.open("wb") as f:
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > bk.MAX_BYTES:
+                f.close()
+                tmp.unlink(missing_ok=True)
+                raise HTTPException(413, "The file is larger than 512 MB.")
+            f.write(chunk)
+    if not size:
+        tmp.unlink(missing_ok=True)
+        raise HTTPException(400, "No file was sent.")
+    return tmp
+
+
+@r.post("/system/restore/check")
+async def restore_check(request: Request, u: User = ME):
+    """Inspect an uploaded backup without changing anything."""
+    tmp = await _upload(request)
+    try:
+        return await asyncio.to_thread(bk.inspect, tmp)
+    except bk.BackupError as e:
+        raise HTTPException(422, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+@r.post("/system/restore")
+async def restore(request: Request, resp: Response, u: User = ME):
+    """Replace the whole database with an uploaded backup. Everyone is signed out."""
+    if request.headers.get("x-zainsim-confirm") != "restore":
+        raise HTTPException(400, "Restore must be confirmed.")
+    tmp = await _upload(request)
+    try:
+        info = await asyncio.to_thread(bk.restore, tmp)
+    except bk.BackupError as e:
+        raise HTTPException(422, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+    resp.delete_cookie(config.COOKIE, path="/")
+    return info
 
 
 # ---------------------------------------------------------------- auth
@@ -116,13 +168,26 @@ def assessments(db: Session = DB, u: User = ME):
         out.append({"id": t.id, "number": t.number, "title": t.title, "duration_s": t.duration_s, "questions": len(qs), "target": 120, "types": types, "difficulty": diffs, "attempts": outs, "best": best,
                     "open": next((a for a in outs if a["status"] in ex.OPEN), None)})
     return {"title": "Assessment 1", "scope": "Jeremy's IT Lab CCNA 200-301 Notes, pages 1-204", "trials": out,
-            "retests": [attempt_out(db, a) for a in db.scalars(select(Attempt).where(Attempt.user_id == u.id, Attempt.kind == "retest").order_by(Attempt.started_at.desc())).all()]}
+            "retests": [attempt_out(db, a) for a in db.scalars(select(Attempt).where(Attempt.user_id == u.id, Attempt.kind == "retest").order_by(Attempt.started_at.desc())).all()],
+            "mixed": mixed_out(db, u)}
+
+
+def mixed_out(db: Session, u: User) -> dict:
+    ats = db.scalars(select(Attempt).where(Attempt.user_id == u.id, Attempt.kind == "mixed").order_by(Attempt.started_at.desc())).all()
+    for a in ats:
+        ex.expire_if_due(db, a)
+    outs = [attempt_out(db, a) for a in ats]
+    bank = Counter(t for t, in db.execute(select(QuestionVersion.type).join(Question, Question.id == QuestionVersion.question_id)
+                                          .where(QuestionVersion.active.is_(True), Question.pool.in_(("trial", "retest", "extra")))).all())
+    return {"questions": gen.MIN_TASKS, "duration_s": config.TRIAL_SECONDS, "types": dict(gen.blueprint(db)), "bank": dict(bank), "attempts": outs,
+            "open": next((a for a in outs if a["status"] in ex.OPEN), None)}
 
 
 class Start(BaseModel):
     trial_id: int
     mode: Literal["try", "exam"]
-    nav_policy: Literal["free", "forward"] = "free"
+    # "cert" is the certification simulation: Exam Mode rules plus mark-for-review, an end-of-exam review screen and a scaled score report.
+    nav_policy: Literal["free", "forward", "cert"] = "free"
 
 
 @r.post("/attempts", status_code=201)
@@ -131,6 +196,16 @@ def start(b: Start, db: Session = DB, u: User = ME):
     if not t:
         raise HTTPException(404, "Trial not found.")
     return attempt_out(db, ex.start_trial(db, u, t, b.mode, b.nav_policy))
+
+
+class MixedIn(BaseModel):
+    mode: Literal["try", "exam"]
+    nav_policy: Literal["free", "forward"] = "free"
+
+
+@r.post("/mixed", status_code=201)
+def mixed(b: MixedIn, db: Session = DB, u: User = ME):
+    return attempt_out(db, ex.start_mixed(db, u, b.mode, b.nav_policy))
 
 
 class RetestIn(BaseModel):

@@ -247,7 +247,7 @@ def absolute(an: dict) -> dict:
 
 def independent_attempt(at: Attempt) -> tuple[bool, str]:
     if at.kind != "trial":
-        return False, "Retest session"
+        return False, "Mixed exam (not a fixed trial form)" if at.kind == "mixed" else "Retest session"
     if at.assisted:
         return False, "Hints or answer checking were used"
     if at.repeat_exposure:

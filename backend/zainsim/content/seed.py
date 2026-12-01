@@ -61,6 +61,13 @@ def seed(db: Session) -> dict:
     for q in rs:
         _upsert(db, q, "retest")
     counts["retest"] = len(rs)
+    # Simulator-verified practical tasks. Not part of any trial form; used by the exam generator
+    # as unseen substitutes on repeat attempts and in mixed exams.
+    f = config.BANK / "extra.json"
+    xs = json.loads(f.read_text()) if f.exists() else []
+    for q in xs:
+        _upsert(db, q, "extra")
+    counts["extra"] = len(xs)
     if not db.scalar(select(LabDefinition).where(LabDefinition.code == "sandbox")):
         db.add(LabDefinition(code="sandbox", provider="zainsim", topology=SANDBOX))
     db.commit()

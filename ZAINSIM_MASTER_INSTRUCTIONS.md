@@ -70,7 +70,7 @@ Interactive reference at `/api/docs`. Mutations need the header `X-ZainSim: 1`.
 
 | Group | Endpoints |
 | --- | --- |
-| System | `GET /api/health`, `/system/status`, `/system/backup` |
+| System | `GET /api/health`, `/system/status`, `/system/backup`, `/system/backups`; `POST /system/restore/check`, `/system/restore` (raw `.db` body, header `X-ZainSim-Confirm: restore`) |
 | Auth | `POST /auth/register, /auth/login, /auth/logout`, `GET /auth/me` |
 | Assessments | `GET /assessments`, `POST /attempts`, `POST /retests` |
 | Attempt | `GET /attempts/{id}`, `/clock`; `POST /pause, /resume, /submit, /events` |

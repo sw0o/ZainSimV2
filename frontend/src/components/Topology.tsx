@@ -51,7 +51,7 @@ export default function Topology({ topo, height = 320, active, onPick, links, sp
     return Object.fromEntries(Object.entries(topo.devices).map(([n, d]) => [n, { ...d, y: at[d.y] }]))
   }, [topo, spots])
   const nodes = useMemo(() => [
-    ...Object.entries(devices).map(([n, d]) => ({ id: n, type: 'dev', position: { x: d.x - 46, y: d.y - 27 }, data: { name: n, kind: d.kind, ip: d.ip, active: n === active, onPick: !!onPick }, ariaLabel: `${KIND[d.kind]} ${n}${d.ip ? ' ' + d.ip : ''}`, focusable: !!onPick, draggable: false, selectable: !!onPick, zIndex: 2 })),
+    ...Object.entries(devices).map(([n, d]) => ({ id: n, type: 'dev', position: { x: d.x - 46, y: d.y - 27 }, data: { name: n, kind: d.kind, ip: d.ip, active: n === active, onPick: !!onPick }, ariaLabel: `${KIND[d.kind]} ${n}${d.ip ? ', ' + d.ip : ''}${onPick ? (n === active ? ', console open' : ', press Enter to open its console') : ''}`, ariaRole: onPick ? 'button' as const : 'img' as const, focusable: !!onPick, draggable: false, selectable: !!onPick, zIndex: 2 })),
     ...(spots ?? []).map((s) => ({ id: 'spot-' + s.id, type: 'spot', position: { x: s.x - 38, y: s.y - 18 }, data: { content: s.content }, draggable: false, selectable: false, focusable: false, zIndex: 5 })),
   ], [devices, active, onPick, spots])
   const edges = useMemo(() => {
@@ -78,7 +78,19 @@ export default function Topology({ topo, height = 320, active, onPick, links, sp
     const late = setTimeout(fit, 250)
     return () => { ro.disconnect(); cancelAnimationFrame(frame); clearTimeout(late) }
   }, [rf, devices])
-  return <div ref={box} style={{ height }} className="w-full rounded-[10px] border border-line bg-inset" role="group" aria-label={label}>
+  // Keyboard: Enter or Space on a focused device opens it, like a click.
+  const keys = (e: React.KeyboardEvent) => {
+    if (!onPick || (e.key !== 'Enter' && e.key !== ' ')) return
+    const id = (e.target as HTMLElement).closest<HTMLElement>('.react-flow__node-dev')?.dataset.id
+    if (id) { e.preventDefault(); onPick(id) }
+  }
+  // The drawing is not readable by screen readers, so the same facts are given as a list.
+  const linkText = (l: string[]) => {
+    const up = links?.find((x) => x.a === l[0] && x.b === l[2] && key(x.ai) === key(l[1]))?.up
+    return `${l[0]} ${nice(l[1])} to ${l[2]} ${nice(l[3])}${up === true ? ', up' : up === false ? ', down' : ''}`
+  }
+  return <div ref={box} style={{ height }} className="relative w-full rounded-[10px] border border-line bg-inset" role="group" aria-label={label} onKeyDown={keys}>
+    <div className="sr-only"><p>{Object.keys(topo.devices).length} devices:</p><ul>{Object.entries(topo.devices).map(([n, d]) => <li key={n}>{KIND[d.kind]} {n}{d.ip ? `, address ${d.ip}` : ''}</li>)}</ul><p>{topo.links.length} links:</p><ul>{topo.links.map((l, i) => <li key={i}>{linkText(l)}</li>)}</ul></div>
     <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onInit={setRf} fitView fitViewOptions={FIT} minZoom={0.3} maxZoom={2.5} nodesConnectable={false} elementsSelectable={!!onPick} preventScrolling={false} zoomOnScroll={false}
       onNodeClick={(_, n) => n.type === 'dev' && onPick?.(n.id)} panOnDrag={!spots}><Background color="var(--line)" gap={22} size={1} />{!spots && <Controls showInteractive={false} />}</ReactFlow>
   </div>
