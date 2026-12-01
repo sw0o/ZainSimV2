@@ -26,7 +26,7 @@ from .content.taxonomy import DOMAINS
 from .db import get_db
 from .exam import generator as gen
 from .exam import service as ex
-from .labs.provider import SIM, capabilities
+from .labs.provider import SIM, capabilities, replay_prompts
 from .models import (AnswerRevision, Attempt, AttemptQuestion, AttemptScore, BenchmarkResult, InteractionEvent, LabDefinition, LabInstance, Question, QuestionScore,
                      QuestionVersion, Retest, SkillDiagnostic, Trial, TrialQuestion, User)
 
@@ -332,7 +332,13 @@ def lab_view(db: Session, li: LabInstance):
     net.ensure()
     return {"id": li.id, "provider": li.provider, "authentic": li.authentic, "epoch": li.epoch, "links": SIM.links(k),
             "devices": [{"name": n, "kind": d.kind, "prompt": SIM.prompt(k, n)} for n, d in net.devices.items()],
-            "history": [{"device": e["device"], "line": e["line"], "output": e["output"]} for e in ex.lab_log(db, li)][-400:]}
+            "history": _history(db, li)}
+
+
+def _history(db: Session, li: LabInstance) -> list[dict]:
+    log = ex.lab_log(db, li)
+    prompts = replay_prompts(db.get(LabDefinition, li.definition_id).topology, [(e["device"], e["line"]) for e in log])
+    return [{"device": e["device"], "line": e["line"], "output": e["output"], "prompt": p} for e, p in zip(log, prompts)][-400:]
 
 
 class Exec(BaseModel):

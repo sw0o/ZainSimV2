@@ -11,8 +11,8 @@ DATA = Path(os.environ.get("ZAINSIM_DATA", ROOT / "data"))
 DB_URL = os.environ.get("ZAINSIM_DB", f"sqlite:///{DATA / 'zainsim.db'}")
 BANK = Path(os.environ.get("ZAINSIM_BANK", ROOT / "content" / "bank"))
 DIST = ROOT / "frontend" / "dist"
-VERSION = "1.0.0"
-SCORING_VERSION = "1.0.0"
+VERSION = "1.0.1"
+SCORING_VERSION = "1.0.1"
 TRIAL_SECONDS = 240 * 60
 # Simulated lab seconds per real second. 1 in the app; browser tests raise it so a
 # fast scripted candidate sees STP/OSPF converge without waiting in real time.

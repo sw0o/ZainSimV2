@@ -1,5 +1,13 @@
 # Updates (newest first)
 
+## 2026-12-01 (fixes after the visual check on the Mac)
+- A visual check of the running app on the Mac (Chromium screenshots, dark and light) found three bugs; zain chose "fix all".
+- Practical tasks: the header counted any console command as an answer, the server only commands that change the configuration (so 4 became 5 and went back to 4 on reload, and the submit dialog used the wrong number). The exec response now says `changed`, and the browser counts only those.
+- Lab console was hidden under the footer in windows shorter than about 900 px (fixed 760/350/330 px minimum heights). Now 520 px page, topology `clamp(200px, 36vh, 350px)`, console 230 px. Looked at 1280x720, 1440x790 and 1440x900: console fits above the footer.
+- After a reload earlier commands showed `# show ip route`; the lab view now replays the history to give each command the prompt it was typed at (`R1#show ip route`). No database change.
+- Small: "1 is flagged", "1 unanswered question scores zero", "1 day"; shortcut names say Option on a Mac and Alt elsewhere (navigator, tooltips, Settings); topology labels larger (names 13 px, interface and IP labels 11.5 px); version 1.0.1; focus outline on a practical question's title no longer clipped.
+- Tests: ruff clean, pytest 2591 (2 new in `tests/test_lab_console.py`), Vitest 25, typecheck and build clean. Playwright: each full run had 1 different test time out under load (keyboard a11y once, journey once); both pass when run alone (2 of 2 each).
+
 ## 2026-12-01 (consolidation, branch `claude/project-thread-5t7287`)
 - zain asked for one final build with everything. Merged all 11 PRs in this order: #7 lab engine, #8 CI, #1 exam generation, #6 backup/offline, #5 study report, #2 study plan, #11 cert sim, #3 motion, #10 accessibility, #4 tour, #9 desktop app. None skipped. Tests run after every merge.
 - Conflicts resolved by keeping both sides: server routes (#2/#5), exam start (generator + cert rule), Assessments start (mixed + cert), Results header (report buttons + cert score report), Workspace/Layout/ui (glass motion + cert controls + accessibility attributes), Settings (backup card + tour card), .gitignore.

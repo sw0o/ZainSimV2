@@ -1,11 +1,12 @@
 # Status (updated 2026-12-01)
 
-**Version:** 1.0.1 (`VERSION` in `backend/zainsim/config.py` still says 1.0.0). **Code:** GitHub `sw0o/ZainSimV2`; zain's Mac copy is `~/Desktop/ZainSim`.
+**Version:** 1.0.1. **Code:** GitHub `sw0o/ZainSimV2`; zain's Mac copy is `~/Desktop/ZainSim`.
 **Run:** `Start-ZainSim.command` / `Stop-ZainSim.command`, http://localhost:3000, or the desktop app (see below).
 
 ## Where we stopped
 All 11 cloud pull requests (#1-#11) were combined on branch `claude/project-thread-5t7287` and tested together; one pull request takes that branch into `main`. Details of each merge: `UPDATES.md` (2026-12-01, consolidation).
-Next: zain merges the final pull request, then pulls `main` on the Mac and restarts the app.
+Final build is in `main` and on the Mac. A visual check on the Mac found 3 bugs (lab answered count, console under the footer on short windows, prompt lost after reload); fixed on a follow-up pull request (UPDATES.md, "fixes after the visual check").
+Next: merge that pull request, pull `main` on the Mac, restart the app.
 
 ## What is in the combined build
 - Exams: every exam has at least 120 tasks and is ordered per attempt; repeats swap seen single-choice and practical tasks for unseen ones; Mixed exam from the whole bank (703 tasks); the 97 extra practical tasks are loaded (pool `extra`).
