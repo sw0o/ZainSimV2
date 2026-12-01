@@ -34,3 +34,8 @@ export function describe(q: any, v: any): string {
   return v.notes || 'Work done in the lab'
 }
 export const LABEL_TONE: Record<string, string> = { Mastered: 'ok', Developing: 'info', 'Conceptual Gap': 'err', 'Application Gap': 'err', 'Troubleshooting Gap': 'err', 'Speed Issue': 'warn', 'High-Confidence Error': 'warn', 'Insufficient Evidence': 'mute', 'Needs Retest': 'warn' }
+
+/** "1 day" / "2 days": pick the word that fits the count. */
+export const plural = (n: number, one: string, many = one + 's') => (n === 1 ? one : many)
+/** Name of the shortcut modifier key: Option on Apple keyboards, Alt elsewhere. */
+export const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'Option' : 'Alt'

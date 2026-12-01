@@ -4,7 +4,7 @@ import { Domains, Progress } from '../components/charts'
 import { Head } from '../components/Layout'
 import { Badge, Button, Card, ErrorState, Loading, Stat } from '../components/ui'
 import { api } from '../lib/api'
-import { date, dur, LABEL_TONE, pct } from '../lib/format'
+import { date, dur, LABEL_TONE, pct, plural } from '../lib/format'
 import { useGoal } from '../lib/study'
 
 // Print rules live with the page that needs them: hide the app chrome and let the page flow.
@@ -37,7 +37,7 @@ export default function Report() {
       <Card><Stat label="Latest independent technical" value={last ? pct(last.technical, 1) : 'n/a'} sub={last ? `${last.title}, practical ${pct(last.practical, 1)}` : 'No independent trial yet'} /></Card>
       <Card><Stat label="Best technical score" value={trials.length ? pct(best, 1) : 'n/a'} sub={`${trials.length} trial attempt${trials.length === 1 ? '' : 's'}, ${x.attempts.length - trials.length} retest or review`} /></Card>
       <Card><Stat label="Skills mastered" value={`${mastered} / ${x.skills.length}`} sub={`${seen.length} skills with evidence`} /></Card>
-      <Card><Stat label="Study" value={dur(x.study_seconds)} sub={`Streak ${x.activity.streak.current} days, best ${x.activity.streak.best}, ${x.activity.streak.study_days} study days`} /></Card>
+      <Card><Stat label="Study" value={dur(x.study_seconds)} sub={`Streak ${x.activity.streak.current} ${plural(x.activity.streak.current, 'day')}, best ${x.activity.streak.best}, ${x.activity.streak.study_days} study ${plural(x.activity.streak.study_days, 'day')}`} /></Card>
     </div>
     <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
       <Card title="Score by attempt">{x.personal.points.length ? <><Progress points={x.personal.points} /><p className="mt-2 text-xs text-muted">{x.personal.note}{x.personal.progress != null && ` Change from first to latest independent trial: ${x.personal.progress > 0 ? '+' : ''}${x.personal.progress} points.`}</p></> : <p className="text-sm text-muted">No completed trial yet.</p>}</Card>

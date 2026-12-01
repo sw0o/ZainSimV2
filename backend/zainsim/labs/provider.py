@@ -15,6 +15,20 @@ from ..config import SIM_SPEED
 from .checks import run_checks
 
 
+def replay_prompts(topology, history) -> list[str]:
+    """The prompt each recorded command was typed at (e.g. R1#, R1(config)#), found by replaying the commands
+    on a fresh copy of the lab. Used to show earlier commands after a reload the way IOS echoes them."""
+    net = Network.build(topology)
+    ss = {n: Session(net, n) for n in net.devices}
+    out = []
+    for dev, line in history:
+        s = ss.get(dev)
+        out.append(s.prompt if s else "")
+        if s:
+            s.execute(line)
+    return out
+
+
 @dataclass
 class Capability:
     provider: str

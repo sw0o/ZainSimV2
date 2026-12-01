@@ -16,8 +16,8 @@ const Dev = memo(({ data }: NodeProps) => {
   return <div className={cx('flex flex-col items-center', d.onPick && 'cursor-pointer')} style={{ width: 92 }}>
     <Handle type="target" position={Position.Top} style={hidden} /><Handle type="source" position={Position.Top} style={hidden} />
     <div className={cx('grid size-[54px] place-items-center rounded-xl border-2 bg-surface transition-colors', d.active ? 'border-primary-ink text-primary-ink' : 'border-line2 text-ink2', d.kind === 'pc' && 'rounded-full')}><I size={25} strokeWidth={1.7} /></div>
-    <div className="mt-1 rounded bg-surface/90 px-1.5 text-xs font-semibold">{d.name}</div>
-    {d.ip && <div className="tnum rounded bg-surface/90 px-1 font-mono text-[10px] text-muted">{d.ip}</div>}
+    <div className="mt-1 rounded bg-surface/90 px-1.5 text-[13px] font-semibold">{d.name}</div>
+    {d.ip && <div className="tnum rounded bg-surface/90 px-1 font-mono text-[11.5px] text-muted">{d.ip}</div>}
   </div>
 })
 const Spot = memo(({ data }: NodeProps) => <div style={{ width: 76, height: 36 }} className="nodrag nopan grid place-items-center">{(data as any).content as ReactNode}</div>)
@@ -31,7 +31,7 @@ function Wire({ id, sourceX: sx, sourceY: sy, targetX: tx, targetY: ty, data }: 
   const k = Math.min(0.4, 58 / len)
   const steep = Math.abs(bx - ax) < Math.abs(by - ay) * 0.2 ? 34 : Math.abs(bx - ax) < Math.abs(by - ay) ? Math.sign((bx - ax) * (by - ay)) * 22 : 0
   const color = d.up === false ? 'var(--err)' : d.up === true ? 'var(--ok)' : 'var(--line2)'
-  const lab = (p: { x: number; y: number }, t: string) => <div style={{ position: 'absolute', transform: `translate(-50%,-50%) translate(${p.x + steep}px,${p.y}px)` }} className="rounded bg-bg px-1 font-mono text-[10px] text-ink2">{t}</div>
+  const lab = (p: { x: number; y: number }, t: string) => <div style={{ position: 'absolute', transform: `translate(-50%,-50%) translate(${p.x + steep}px,${p.y}px)` }} className="rounded bg-bg px-1 font-mono text-[11.5px] text-ink2">{t}</div>
   return <><BaseEdge id={id} path={`M ${ax} ${ay} L ${bx} ${by}`} style={{ stroke: color, strokeWidth: 2, strokeDasharray: d.up === false ? '5 4' : undefined }} />
     {!d.hide && <EdgeLabelRenderer>{lab(at(k), d.ai)}{lab(at(1 - k), d.bi)}</EdgeLabelRenderer>}</>
 }

@@ -453,7 +453,7 @@ def lab_exec(db: Session, li: LabInstance, device: str, line: str, at: Attempt |
                 record(db, at, aq, "cli_command", {"device": device, "line": line})
         db.commit()
         net.ensure()
-        return {**out, "links": SIM.links(k)}
+        return {**out, "changed": changed, "links": SIM.links(k)}
 
 
 def lab_reset(db: Session, li: LabInstance):
