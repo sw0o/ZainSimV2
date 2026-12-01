@@ -19,7 +19,7 @@ Next: zain merges the final pull request, then pulls `main` on the Mac and resta
 
 ## Last test run (2026-12-01, cloud container, combined branch)
 ruff clean; content build 0 errors (22 warnings); pytest 2589 passed (also on Python 3.11); Vitest 25 passed; typecheck and build clean; Playwright 9 passed (journey 6, a11y 2 incl. axe 0 violations on all screens incl. study, report and tour, tour 1). Desktop app built with PyInstaller on Linux and its `--smoke` start passed. Screens looked at: assessments, lab, cert item, study plan, settings.
-Known flakes: under heavy CPU load one Vitest keyboard drag test and the journey can time out; both passed on rerun alone.
+The Vitest keyboard drag-and-drop test that failed on GitHub CI was a real focus bug (fixed); 0 failures in 15 runs under load afterwards.
 
 ## Queue (from zain's improvement list)
 1. DONE: review of the 191 conceptual questions (`docs/QUESTION_REVIEW.md`). AI review only.

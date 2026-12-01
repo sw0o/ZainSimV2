@@ -2,7 +2,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, pointerWithin
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { ArrowDown, ArrowUp, GripVertical, RotateCcw } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAnnounce } from '../../lib/a11y'
 import Topology from '../Topology'
 import { Button, cx } from '../ui'
@@ -16,7 +16,9 @@ const speak = (name: (id: string) => string | undefined, zone: (id: string) => s
   onDragCancel: ({ active }: any) => `Moving ${name(String(active.id))} was cancelled.`,
 })
 /** Focus the chip with this id once React has re-rendered it in its new place. */
-const refocus = (sel: string) => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>(sel)?.focus()))
+// Focus follows a placed item two frames later, once React has moved it. Skipped if the question
+// has been left in the meantime, so focus never jumps into a different question's chips.
+const refocus = (alive: { current: boolean }, sel: string) => requestAnimationFrame(() => requestAnimationFrame(() => { if (alive.current) document.querySelector<HTMLElement>(sel)?.focus() }))
 const coll: CollisionDetection = (a) => { const p = pointerWithin(a); return p.length ? p : closestCenter(a) }
 
 function Chip({ id, text, locked, picked, onPick, tone, hint }: { id: string; text: string; locked?: boolean; picked?: boolean; onPick: () => void; tone?: string; hint?: string }) {
@@ -33,6 +35,8 @@ function Zone({ id, children, label, onPlace, armed, className }: { id: string; 
 }
 
 function Place({ q, value, onChange, locked, correct }: P) {
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const b = q.body, single = b.mode !== 'classify'
   const map: Record<string, string> = value?.map ?? {}
   const [pick, setPick] = useState<string | null>(null)
@@ -47,7 +51,7 @@ function Place({ q, value, onChange, locked, correct }: P) {
     if (target && target !== 'pool') { if (single) for (const k of Object.keys(m)) if (m[k] === target) { delete m[k]; bumped = k } m[it] = target }
     onChange({ map: m }); setPick(null)
     say(target && target !== 'pool' ? `${item(it)} placed in ${zone(target)}.${bumped ? ` ${item(bumped)} went back to unplaced items.` : ''} ${b.items.length - Object.keys(m).length} left to place.` : `${item(it)} moved back to unplaced items.`)
-    if (fromKeys) refocus(`[data-chip="${it}"]`)
+    if (fromKeys) refocus(alive, `[data-chip="${it}"]`)
   }
   const choose = (id: string) => {
     const off = pick === id
