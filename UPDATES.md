@@ -1,5 +1,9 @@
 # Updates (newest first)
 
+## 2026-12-01 (scoring version restored)
+- PR #13 bumped `SCORING_VERSION` to 1.0.1 by mistake (a text replace meant only for `VERSION`). Scores are stored per scoring version, so older scores would no longer be found. Set back to 1.0.0; nothing was scored under 1.0.1 on the Mac. New test `test_scoring_version.py` ties it to the version in SCORING_SPECIFICATION.md.
+- Known trade-off from #13: on the full lab at 1280x720 the topology is smaller and its labels are hard to read (zoom buttons work).
+
 ## 2026-12-01 (fixes after the visual check on the Mac)
 - A visual check of the running app on the Mac (Chromium screenshots, dark and light) found three bugs; zain chose "fix all".
 - Practical tasks: the header counted any console command as an answer, the server only commands that change the configuration (so 4 became 5 and went back to 4 on reload, and the submit dialog used the wrong number). The exec response now says `changed`, and the browser counts only those.
